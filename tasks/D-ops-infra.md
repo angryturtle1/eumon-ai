@@ -8,7 +8,7 @@
 - [x] 0-2 `lib/types.ts`: `docs/02-contract.md`의 타입을 **그대로** 복사해 커밋
 - [x] 0-3 폴더 뼈대(`docs/` 소유권표대로 빈 폴더 + `.gitkeep`), `.env.example`, `.gitignore` 확인(`.env.local`, `.claude/settings.local.json` 포함)
 - [ ] 0-4 Vercel 배포 연결(빈 화면이라도 URL이 나오게)
-- [ ] 0-5 Supabase 프로젝트 + `supabase/schema.sql`(`docs/02` 4번) + 데모 계정 3개(어르신, 도움자, 운영자) + 초대코드 3개 시드
+- [x] 0-5 Supabase 프로젝트 + `supabase/schema.sql`(`docs/02` 4번) + 데모 계정 3개(어르신, 도움자, 운영자) + 초대코드 3개 시드
 - [ ] 0-6 커밋 후 팀 채팅에 "pull 하세요" 알림
 
 ## 체크리스트
