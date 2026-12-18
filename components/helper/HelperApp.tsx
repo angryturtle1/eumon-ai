@@ -56,7 +56,7 @@ export function HelperApp({ caseId }: { caseId?: string }) {
 
   return (
     <>
-      <Header title="이음ON 도움자" homeLink />
+      <Header title="EUMEON 다 이음 & Beyond 도움자" homeLink />
       <main className="page stack">
         {error && <p className="error" role="alert">{error}</p>}
 
