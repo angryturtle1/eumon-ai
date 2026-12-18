@@ -30,3 +30,6 @@ supabase/.branches/
 
 # Claude Code 개인 설정
 .claude/settings.local.json
+
+# eval 실행 산출물 (report.md는 실제 LLM 측정 결과만 커밋)
+eval/results.json
