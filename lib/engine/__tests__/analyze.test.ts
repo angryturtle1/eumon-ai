@@ -4,6 +4,7 @@ import { realAnalyze, buildAnalyzeSystem } from '../analyze';
 import { setLLMMock } from '../llm';
 import { checkTranscript } from '../rules';
 import { getEnabledServices } from '../services';
+import { SERVICES } from '../../services/registry';
 import type { ChatTurn } from '../contract-types';
 
 const LONELY: ChatTurn[] = [
@@ -31,9 +32,13 @@ beforeEach(() => { delete process.env.USE_MOCK; });
 afterEach(() => setLLMMock(null));
 
 test('프롬프트에는 enabled 서비스의 label+detectHint만 들어간다', () => {
+  // registry 상태(B가 서비스를 켜고 끔)와 상관없이: 켜진 것은 모두 들어가고 꺼진 것은 하나도 안 들어감
   const sys = buildAnalyzeSystem(getEnabledServices(), checkTranscript(LONELY));
+  for (const s of SERVICES) {
+    if (s.enabled) assert.ok(sys.includes(`"${s.id}" (${s.label}): ${s.detectHint}`), s.id);
+    else assert.ok(!sys.includes(`"${s.id}"`), s.id);
+  }
   assert.match(sys, /"companion" \(말동무\)/);
-  assert.ok(!sys.includes('welfare_guide'));
   assert.match(sys, /mid:lonely/);
 });
 
