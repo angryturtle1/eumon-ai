@@ -17,7 +17,7 @@
 - [x] `POST /api/invite/redeem`, `POST /api/conversations`(동의 2종이 true일 때만), `POST /api/conversations/:id/turn`(A의 `chatTurn` 호출, 턴 저장, `ruleHit`이면 경보 즉시 생성), `GET` 2개
 - [x] `lib/orchestrator/end.ts`: `docs/02`의 오케스트레이션 규칙 6단계를 **그대로** 구현. A/B는 `USE_MOCK=1` mock으로 연결
 - [x] 근거 발화 암호화 저장(`EVIDENCE_ENC_KEY`), 30일 만료(`expires_at`) + 만료 삭제 함수
-- [ ] `eval/cases.jsonl` 초안 20건 (rules.json을 열지 말고 작성. 형식은 `docs/04`)
+- [x] `eval/cases.jsonl` 초안 20건 (rules.json을 열지 말고 작성. 형식은 `docs/04`)
 
 ### 8~12시간
 - [ ] 운영자 화면 `/operator`: 경보 목록(`GET /api/alerts?status=open`), 상세(근거 발화 하이라이트, 위험도, 이유, 필요 요약), 버튼 3개 **연계 / 오탐 종료 / 지켜보기**
