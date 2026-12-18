@@ -7,6 +7,8 @@ import { redeem } from './api'
 import { errorMessage } from './apiClient'
 import { useApplyFontScale } from './fontScale'
 import { Header } from './Header'
+
+const DEMO_ANY_CODE = process.env.NEXT_PUBLIC_STRICT_INVITE !== '1'
 import { clearElderId, getElderId, setElderId } from './session'
 
 // /elder/join. 이 화면의 할 일: 초대코드 입력.
@@ -83,6 +85,7 @@ export function InviteForm() {
             {busy ? '확인하는 중…' : '시작하기'}
           </button>
           <p className="hint">초대코드는 협력 복지관이 발급해 드려요.</p>
+          {DEMO_ANY_CODE && <p className="hint">시연 중에는 아무 코드나 넣어도 시작할 수 있어요.</p>}
         </form>
       </main>
     </>

@@ -7,5 +7,5 @@ export const eumonViewport: Viewport = {
   initialScale: 1,
   viewportFit: 'cover',
   interactiveWidget: 'resizes-content',
-  themeColor: '#ffffff',
+  themeColor: '#f2f2f7',
 }

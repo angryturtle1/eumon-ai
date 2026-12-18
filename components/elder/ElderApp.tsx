@@ -13,6 +13,7 @@ import { ResultView } from './ResultView'
 import { getElderId } from './session'
 import { useConversation, type Stage } from './useConversation'
 import { useLeaveGuard } from './useLeaveGuard'
+import { SpeakerIcon } from './icons'
 
 const STEPS: Record<Stage, { now: number; label: string }> = {
   consent: { now: 1, label: '동의' },
@@ -51,8 +52,14 @@ function ElderFlow({ elderId }: { elderId: string }) {
   const ttsSetting = tts.supported && (
     <div className="settings__group">
       <span className="settings__label">소리</span>
-      <button type="button" className="btn btn--ghost" aria-pressed={tts.enabled} onClick={tts.toggle}>
-        <span aria-hidden="true">🔊</span> AI 답변 읽어 주기: {tts.enabled ? '켜짐' : '꺼짐'}
+      <button type="button" role="switch" className="switch-row" aria-checked={tts.enabled} onClick={tts.toggle}>
+        <span className="switch-row__label">
+          <SpeakerIcon /> AI 답변 읽어 주기
+        </span>
+        <span className="switch-row__state">
+          <span aria-hidden="true">{tts.enabled ? '켜짐' : '꺼짐'}</span>
+          <span className="switch" aria-hidden="true" />
+        </span>
       </button>
     </div>
   )

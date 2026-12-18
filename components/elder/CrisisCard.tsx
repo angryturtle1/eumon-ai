@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { AlertIcon, PhoneIcon } from './icons'
 
 // 번호는 docs/03 기준: 109 자살예방 상담, 119 응급, 112 범죄·위협.
 const LINES = [
@@ -18,7 +19,7 @@ export function CrisisCalls({ notice, row = false }: { notice: string; row?: boo
     <div className={row ? 'calls calls--row' : 'calls'}>
       {linesFor(notice).map((l) => (
         <a key={l.tel} className="btn btn--danger" href={`tel:${l.tel}`}>
-          <span aria-hidden="true">📞</span> {row ? l.tel : `${l.label} 전화하기`}
+          <PhoneIcon /> {row ? l.tel : `${l.label} 전화하기`}
           {row && <span className="sr-only"> 전화하기</span>}
         </a>
       ))}
@@ -37,7 +38,7 @@ export function CrisisCard({ notice }: { notice: string }) {
   return (
     <section className="crisis" role="alert" aria-labelledby="crisis-title">
       <h2 id="crisis-title" ref={titleRef} tabIndex={-1}>
-        지금 바로 도움을 받으실 수 있어요
+        <AlertIcon /> 지금 바로 도움을 받으실 수 있어요
       </h2>
       <p>{notice}</p>
       <CrisisCalls notice={notice} />

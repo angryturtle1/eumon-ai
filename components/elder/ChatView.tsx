@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useSpeechInput } from '@/lib/voice/useSpeechInput'
 import type { ChatTurn } from '@/lib/types'
 import { CrisisCalls, CrisisCard } from './CrisisCard'
+import { MicIcon, StopIcon } from './icons'
 
 interface Props {
   turns: ChatTurn[]
@@ -69,7 +70,7 @@ export function ChatView({ turns, crisisNotice, waiting, error, onSend, onEnd }:
             {t.text}
           </div>
         ))}
-        {waiting && <div className="bubble bubble--ai">잠시만요…</div>}
+        {waiting && <div className="bubble bubble--ai bubble--typing">잠시만요…</div>}
         <div ref={bottom} />
       </div>
 
@@ -104,7 +105,7 @@ export function ChatView({ turns, crisisNotice, waiting, error, onSend, onEnd }:
         <div className="composer__row">
           {speech.supported && (
             <button type="button" className="btn btn--ghost" aria-pressed={speech.listening} onClick={speech.toggle}>
-              <span aria-hidden="true">{speech.listening ? '⏹' : '🎤'}</span>
+              {speech.listening ? <StopIcon /> : <MicIcon />}
               {speech.listening ? '멈추기' : '말로 하기'}
             </button>
           )}

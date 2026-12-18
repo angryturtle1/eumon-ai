@@ -48,7 +48,7 @@ export function ResultView({ record, onAgain }: { record: ElderRecord; onAgain: 
                   <dd>{s.region}</dd>
                 </dl>
                 {s.url && (
-                  <a className="btn btn--ghost" href={s.url} target="_blank" rel="noreferrer">
+                  <a className="btn btn--secondary" href={s.url} target="_blank" rel="noreferrer">
                     {s.name} 자세히 보기<span className="sr-only"> (새 창)</span>
                   </a>
                 )}

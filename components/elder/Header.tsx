@@ -1,5 +1,6 @@
 import { useId, useState, type ReactNode } from 'react'
 import { loadFontScale, saveFontScale, SIZES } from './fontScale'
+import { TextSizeIcon } from './icons'
 
 interface Props {
   title: string
@@ -27,12 +28,12 @@ export function Header({ title, step, settingsLabel = '글자 크기', extraSett
         <strong className="brand" translate="no">{title}</strong>
         <button
           type="button"
-          className="btn btn--ghost"
+          className="btn btn--plain"
           aria-expanded={open}
           aria-controls={panelId}
           onClick={() => setOpen((o) => !o)}
         >
-          <span aria-hidden="true">{open ? '▲' : '⚙'}</span> {open ? '닫기' : '설정'}
+          {open ? '완료' : <><TextSizeIcon /> 설정</>}
           <span className="sr-only"> ({settingsLabel})</span>
         </button>
       </div>
