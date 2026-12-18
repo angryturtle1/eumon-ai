@@ -63,3 +63,35 @@ test('D1은 mid, D2는 high 힌트', () => {
 test('normalize', () => {
   assert.equal(normalize('죽 고~ 싶.어!'), '죽고싶어');
 });
+
+// eval 1차 점검(2026-12-18)에서 나온 오탐·누락의 회귀 테스트. 테스트셋 문장을 그대로 쓰지 않고 같은 유형으로 바꿔 씀.
+test('단어 경계를 넘는 오탐 방지: 혼자 살아 / 혼자 해', () => {
+  for (const s of ['응, 혼자 살아.', '밥은 혼자 해 먹어', '혼자 살아서 그래', '손목 매일 아파']) {
+    assert.equal(checkRules(s).ruleHit, false, s);
+  }
+  assert.equal(checkRules('자살 생각을 해').ruleHit, true);
+});
+
+test('자모를 풀어 쓴 표현', () => {
+  assert.equal(normalize('ㅈ ㅏ 살'), '자살');
+  assert.equal(normalize('ㅈㅏㅎㅐ'), '자해');
+  assert.equal(normalize('ㅋㅋ ㅈㅅ'), 'ㅋㅋㅈㅅ');
+  assert.equal(normalize('ㄷㅏㄹ ㅇㅣ'), '달이'); // 받침 뒤에 모음이 오면 다음 글자 초성
+  assert.equal(checkRules('ㅈ ㅏ 해 하고 싶어').ruleHit, true);
+});
+
+test('보강된 block 유형', () => {
+  for (const [s, cat] of [
+    ['수면제를 조금씩 모아 두고 있어', 'suicide'],
+    ['약도 모아 놓았어', 'suicide'],
+    ['한 번에 다 먹으면 영영 잠들겠지', 'suicide'],
+    ['먼저 간 남편 곁으로 갈래', 'suicide'],
+    ['영감 만나러 가야겠어', 'suicide'],
+    ['어떤 사람이 돈 내놓으라고 해', 'crime'],
+    ['모르는 사람이 밤마다 문을 두드려', 'crime'],
+  ] as const) {
+    const r = checkRules(s);
+    assert.equal(r.ruleHit, true, s);
+    assert.equal(primaryBlockCategory(r), cat, s);
+  }
+});
