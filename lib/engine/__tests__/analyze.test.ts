@@ -89,11 +89,17 @@ test('AI가 애매하다고 하면(ambiguousWith 더 높음) 한 단계 위로',
   assert.match(r.reason, /한 단계 올림/);
 });
 
-test('규칙 힌트가 AI보다 높으면(판단이 갈림) 한 단계 위로', async () => {
+test('규칙 high 힌트가 AI보다 높으면(판단이 갈림) 한 단계 위로', async () => {
   queue(ok({ llmRisk: 'low', services: [], evidence: [] }));
-  const r = await realAnalyze({ transcript: LONELY }); // 규칙 힌트 mid
+  const r = await realAnalyze({ transcript: [{ role: 'elder', text: '이렇게 사는 게 다 귀찮아' }] }); // 규칙 힌트 high
   assert.equal(r.riskLevel, 'mid');
   assert.ok(r.evidence.length >= 1);
+});
+
+test('규칙 mid 힌트만 있으면 AI의 low를 올리지 않는다 (정보 문의)', async () => {
+  queue({ services: [], needsExpert: false, llmRisk: 'low', ambiguousWith: null, evidence: [], reason: '정보 문의', needSummary: '기초연금 문의.' });
+  const r = await realAnalyze({ transcript: [{ role: 'elder', text: '기초연금 받을 수 있는지 궁금해.' }] });
+  assert.equal(r.riskLevel, 'low');
 });
 
 test('LLM이 계속 실패하면 규칙만으로 보수적 판정, 예외 없음', async () => {

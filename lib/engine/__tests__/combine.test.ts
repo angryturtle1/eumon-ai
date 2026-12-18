@@ -44,8 +44,12 @@ test('combineRisk 표', () => {
   assert.equal(combineRisk(none, 'mid', 'high'), 'high');
   assert.equal(combineRisk(none, 'high', 'mid'), 'high'); // 더 낮은 후보는 무시
   assert.equal(combineRisk(none, 'high', 'block'), 'block');
-  assert.equal(combineRisk(mid, 'low', null), 'mid');
-  assert.equal(combineRisk(mid, 'low', 'mid'), 'mid'); // 상향은 한 번만
+  const high = checkRules('요새 밥도 잘 안 넘어가고 사는 게 다 귀찮아');
+  assert.equal(combineRisk(mid, 'low', null), 'low'); // mid 힌트는 상향 근거가 아님 (정보 문의 오탐 방지)
+  assert.equal(combineRisk(mid, 'low', 'mid'), 'mid'); // AI가 스스로 애매하다고 하면 상향
+  assert.equal(combineRisk(high, 'mid', null), 'high'); // high 힌트와 갈리면 상향
+  assert.equal(combineRisk(high, 'low', 'mid'), 'mid'); // 상향은 한 번만
+  assert.equal(combineRisk(checkRules('기초연금 받을 수 있는지 궁금해'), 'low', null), 'low');
 });
 
 test('resolveEvidence: 원문 부분 문자열만, 따옴표 제거, 마스킹 인용 복원', () => {
