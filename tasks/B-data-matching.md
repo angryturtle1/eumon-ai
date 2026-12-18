@@ -1,69 +1,37 @@
-# B. 데이터·매칭 담당 (공공데이터 정제 · 복지서비스 검색 RAG · GIS 안전 매칭)
+# B 지시서: 서비스·데이터
 
-## 내 소유 폴더
-`lib/welfare/**`, `lib/matching/**`, `data/**`, `app/api/guide/**`, `app/api/match/**`  (이 밖은 수정 금지)
+소유 폴더: `lib/services/**`, `data/**`, `app/api/services/**`
+먼저 읽기: `CLAUDE.md`, `docs/01~03`, `docs/06-add-service.md`, 이 파일.
 
-## 만들 것
-1. `POST /api/guide`: 요청에 맞는 **공식 복지서비스/기관**을 검색해서 안내 (`GuideResult`)
-2. `POST /api/match`: 거리, 도움자 인증, 공공장소 여부를 점수화한 **매칭 후보** (`MatchCandidate[]`)
-3. 동작구 정제 데이터셋 (복지서비스, 시설, 급식소, 경로당, 봉사 프로그램)
+## 내가 책임지는 것
+- `lib/services/registry.ts`: `ServiceDef[]` (서비스 추가 때 이 파일을 고치는 사람은 B뿐)
+- `lib/services/index.ts`: `listServices()`, `handleService(HandleInput)` — `docs/02-contract.md` 시그니처 그대로
+- `lib/services/<id>/handler.ts`: 서비스별 핸들러. 지금은 1번 `companion`부터
+- `data/`: 공공데이터 정제(Python 허용, 결과는 JSON), 출처는 `data/SOURCES.md`
+- `app/api/services/**`: `GET /api/services`, `POST /api/services/handle` (단독 테스트용 얇은 라우트)
 
-계약은 `docs/02-contract.md`.
+## 체크리스트
+### 0~2시간
+- [ ] `lib/services/registry.ts`: 4개 서비스를 정의하되 `companion`만 `enabled:true` (나머지는 `false`). 각 서비스의 `detectHint`는 `tasks/services/0N-*.md`의 문장을 그대로 사용
+- [ ] `lib/services/mock.ts`: `handleService`의 고정 응답 (`docs/04` D1 기대 결과의 말동무 접수 + 주제 카드 3개)
+- [ ] `listServices`, `handleService` 뼈대 + 라우트 2개
 
-## 사용 공공데이터 (제공기관)
-| 데이터 | 쓰임 |
-|---|---|
-| 중앙부처/지자체 복지서비스 (한국사회보장정보원) | 지역/연령/수요 유형에 맞는 서비스 → 공식서비스 우선 안내, 자격 확인 항목 |
-| 사회복지시설정보서비스 (한국사회보장정보원) | 가까운 공식 기관과 안전한 만남 장소 → 연계 기관, 공공장소 매칭 |
-| 전국무료급식소표준데이터 (지자체) | 가까운 급식 지원 → 급식 안내. 동작구 정보가 부족하면 복지관 공개 정보로 보완 |
-| 자원봉사 프로그램 및 캠페인 (행정안전부) | 말동무/동행 봉사 프로그램 → 인증 봉사 연결 |
-| 마을회관/경로당 표준데이터 (공공데이터포털) | 가까운 노인 거점 → 공공장소 후보 |
+### 2~8시간 — 1번 서비스: 말동무 (`tasks/services/01-companion.md`)
+- [ ] `lib/services/companion/handler.ts`: `status:'waiting_match'`, `mode:'async'`, `elderMessage`는 "접수했어요, 연결되면 알려 드릴게요" 계열. 연결 시간/시점 약속 금지
+- [ ] 주제 카드 생성: LLM 1회 호출은 A가 제공하는 `callLLM`(`lib/engine/llm.ts`, 시그니처는 `tasks/A-engine.md`)을 **import해서만** 쓴다(수정 금지, A가 올리기 전에는 mock 문자열로 대체). 입력은 `analysis.needSummary`와 transcript 중 마스킹한 것. 출력 `TopicCard[]` 3~5개: `topic`, `opener`(첫 마디 예시), `avoid`(피할 말). 정치·종교·돈·건강 진단 이야기 유도 금지
+- [ ] 폴백: LLM 실패 시 고정 주제 카드(날씨·옛날 이야기·좋아하는 음식 등) 3개
 
-> 이틀 안에 실시간 API에 의존하지 않는다. **동작구 데이터만 미리 정제해서 `data/`에 저장**하고 쓴다 (행사장에서 API 장애 방지, 좌표 누락/갱신 지연 대비).
-> 인터넷에서 못 받으면 확인 가능한 공개 정보로 **작은 정제 데이터셋(서비스 20~30건, 시설 20~30곳)**을 직접 만들고, 출처 컬럼을 남긴다. 확인되지 않은 서비스/주소를 지어내지 않는다.
+### 8~12시간
+- [ ] `data/` 안내 번호/기관 목록: 109, 112, 119, 129, 1577-0199, 1577-1389 등을 **공식 사이트에서 확인**해 `data/hotlines.json`과 `data/SOURCES.md`에 출처·확인일 기록. 확인 못 한 번호는 넣지 않음. 동작구 관련 기관은 확인된 것만
+- [ ] A가 안내문에 쓰도록 `lib/services/hotlines.ts`에서 읽는 함수 제공 (A와 시그니처 협의)
 
-## 파일 구조
-```
-data/
-  raw/                       받은 원본 (커밋 가능한 것만)
-  dongjak-services.json      WelfareService[] 정제본 (tags 포함)
-  dongjak-facilities.json    Facility[] 정제본 (lat/lng 필수)
-  helpers.mock.json          Helper[] 가상 도움자 10~15명 (verified 섞기, 동작구 안 좌표)
-  seed.sql                   D가 DB에 넣을 수 있게 (선택)
-  SOURCES.md                 각 데이터의 출처/기준일/정제 방법
-lib/welfare/
-  search.ts                  searchServices(taskCard, requestType) → WelfareService[]
-  guide.ts                   buildGuide(input) → GuideResult
-  mock.ts
-lib/matching/
-  score.ts                   scoreCandidate(...)
-  match.ts                   match(input) → MatchCandidate[] (상위 3)
-  mock.ts
-app/api/guide/route.ts
-app/api/match/route.ts
-```
+### 12~20시간 — 2번 서비스: 공식 복지서비스 안내 (`tasks/services/02-welfare-guide.md`)
+- [ ] 공공데이터(복지서비스 목록)에서 확인 가능한 항목으로 작은 정제 데이터셋(`data/welfare_services.json`) — 공공데이터를 못 구하면 직접 확인한 항목만. **지어내지 않음**
+- [ ] 검색: 키워드 + 대상/지역 필터 (임베딩 없이 시작)
+- [ ] `enabled:true`로 바꾸기 전 `docs/06-add-service.md` 완성 기준 확인
+- [ ] 이후 3번 디지털 도움, 4번 병원동행은 시간이 남을 때만, 지시서대로
 
-## 체크리스트 (위에서부터)
-- [ ] 1. `mock.ts` 2개 + route 2개 뼈대: `USE_MOCK=1`이면 데모 3종 기대 결과 반환 (**2시간 안에**)
-- [ ] 2. `helpers.mock.json`: 가상 도움자 (말동무/디지털/동행 섞어서, `verified:false`도 몇 명 포함해 필터 시연). 실존 인물처럼 보이지 않게
-- [ ] 3. 동작구 시설 정제 (`dongjak-facilities.json`): 좌표 없으면 주소로 보완하거나 제외. 경로당/복지관/주민센터/도서관/급식소
-- [ ] 4. 복지서비스 정제 (`dongjak-services.json`): 노인돌봄/이동지원/급식/디지털 교육/말벗 프로그램 등. 각 항목에 `tags`(예: `meal`, `companion`, `digital`, `hospital`, `mobility`)
-- [ ] 5. `searchServices`: **태그/지역/연령/수요 유형 조건 검색**이 기본. (임베딩이 필요 없으면 쓰지 말 것. 단순 조건 검색이 더 안정적). 결과가 없으면 빈 배열
-- [ ] 6. `buildGuide`: 검색된 것만 담고, 없으면 `fallback`에 "129(보건복지상담센터)와 주민센터에 문의" 문구. `notice`는 "대상인지 확인해 볼 서비스입니다. 자격 조건과 문의처를 함께 확인하세요."
-- [ ] 7. 점수 계산 (`score.ts`, 기본식):  
-  `score = 0.5*거리점수 + 0.3*인증 + 0.2*공공장소`  
-  거리점수 = `max(0, 1 - 거리m/3000)`, 인증 = 인증 도움자 1/아니면 0, 공공장소 = 시설 유형이 공공이면 1.  
-  **`verified:false` 도움자는 후보에서 제외.** 도움자 종류가 요청 유형과 맞아야 함 (companion/digital/escort)
-- [ ] 8. `match`: 어르신 좌표와 가까운 공공장소를 고르고, 그 장소에 갈 수 있는 도움자와 짝지어 상위 3개. 가정 방문 후보 절대 생성 금지
-- [ ] 9. 병원동행(`hospital`)은 매칭 후보를 만들되 **흐름 시연용**이므로 `scoreBreakdown`만 정상이면 됨 (실제 예약/연동 없음)
-- [ ] 10. `SOURCES.md` 작성 (발표/심사에서 출처 질문 대비)
-
-## 완료 기준
-- 데모 3종 입력에서 의미 있는 서비스/기관/도움자 후보가 나온다 (말동무→경로당·복지관, 디지털→주민센터·복지관, 병원동행→노인돌봄·이동지원)
-- 검색 결과가 없는 입력에서 서비스를 지어내지 않고 `fallback`이 나온다
-- 인증 안 된 도움자는 절대 후보에 안 나온다
-
-## 다른 담당과의 접점
-- **D**의 `/api/requests`가 내 `guide`, `match`를 호출한다. 시그니처 바꾸지 말 것.
-- **D**가 DB 시드가 필요하면 `data/*.json` 또는 `data/seed.sql`을 가져간다.
-- **C**의 도움자 화면은 `GuideResult.services`/`MatchCandidate.place`를 보여준다. 필드명 바꾸지 말 것.
+## 하지 말 것
+- 확인되지 않은 서비스·기관·전화번호·주소 작성
+- registry에 enabled를 완성 전에 true로 변경
+- `lib/engine/**`, `lib/types.ts` 수정
