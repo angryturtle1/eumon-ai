@@ -1,3 +1,4 @@
+// [사용 안 함] deps.ts가 B(lib/services)에 연결되어 이 파일을 import하는 곳이 없습니다. 기록용으로 남겨 둠.
 // B(lib/services)가 main에 들어오기 전까지 오케스트레이터가 쓰는 임시 대역입니다.
 // A 엔진은 연결됨 (deps.ts). 아래 chatTurn/analyze/summarize 대역은 더 이상 쓰지 않으며 B 연결 때 파일째 지웁니다.
 // docs/04의 D1~D3 기대 결과만 흉내 냅니다. 실제 판정 규칙이 아닙니다 (rules.json과 무관).
