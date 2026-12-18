@@ -8,7 +8,7 @@
 - [x] 0-2 `lib/types.ts`: `docs/02-contract.md`의 타입을 **그대로** 복사해 커밋
 - [x] 0-3 폴더 뼈대(`docs/` 소유권표대로 빈 폴더 + `.gitkeep`), `.env.example`, `.gitignore` 확인(`.env.local`, `.claude/settings.local.json` 포함)
 - [ ] 0-4 Vercel 배포 연결(빈 화면이라도 URL이 나오게)
-- [ ] 0-5 Supabase 프로젝트 + `supabase/schema.sql`(`docs/02` 4번) + 데모 계정 3개(어르신, 도움자, 운영자) + 초대코드 3개 시드
+- [x] 0-5 Supabase 프로젝트 + `supabase/schema.sql`(`docs/02` 4번) + 데모 계정 3개(어르신, 도움자, 운영자) + 초대코드 3개 시드
 - [ ] 0-6 커밋 후 팀 채팅에 "pull 하세요" 알림
 
 ## 체크리스트
@@ -23,7 +23,7 @@
 - [x] 운영자 화면 `/operator`: 경보 목록(`GET /api/alerts?status=open`), 상세(근거 발화 하이라이트, 위험도, 이유, 필요 요약), 버튼 3개 **연계 / 오탐 종료 / 지켜보기**
 - [x] `PATCH /api/alerts/:id`: `link`이면 A의 `summarize` 호출 → `referrals` 저장 → `referral.deliveredAt`, 대화 상태 `linked`. 모든 조치는 `action_logs`에 기록
 - [x] 도움자 API 3개 (`/api/helper/cases` 계열). `CaseCard`에는 개인정보 필드 없음
-- [ ] 실제 A/B 연결, D1~D3 통과
+- [ ] 실제 A/B 연결, D1~D3 통과 (A 연결·D1~D3 mock 통과 완료, B 대기)
 
 ### 12~20시간
 - [ ] 운영자 화면: 연계 시 생성된 요약 파일 미리보기 + 복사/다운로드(마크다운) + 담당 기관명 선택(데모 문자열) → `전달됨` 표시. "109·1577-0199·129는 전화 상담 창구"라는 안내 문구는 화면에 넣지 않고 운영 메모로만 둔다
