@@ -1,5 +1,7 @@
+import Link from 'next/link'
 import { useId, useState, type ReactNode } from 'react'
 import { loadFontScale, saveFontScale, SIZES } from './fontScale'
+import { ChevronLeft, TextSizeIcon } from './icons'
 
 interface Props {
   title: string
@@ -8,10 +10,17 @@ interface Props {
   settingsLabel?: string
   /** 설정 패널에 추가로 넣을 항목 (예: 읽어 주기) */
   extraSettings?: ReactNode
+  /** 처음 화면(/)으로 돌아가는 버튼을 보일지. 도움자 화면용 (어르신 대화 중에는 실수로 나가지 않게 두지 않음) */
+  homeLink?: boolean
+  /**
+   * 로고(이음ON)를 눌러 처음 화면으로 가려 할 때 부른다. true를 돌려주면 이동을 멈춘다.
+   * 어르신 대화 중에는 '나가실까요?' 확인창을 먼저 띄우는 데 쓴다.
+   */
+  onLeaveRequest?: (href: string) => boolean
 }
 
 // 설정은 버튼 하나 뒤에 접어 둔다 → 화면마다 할 일이 늘지 않게.
-export function Header({ title, step, settingsLabel = '글자 크기', extraSettings }: Props) {
+export function Header({ title, step, settingsLabel = '글자 크기', extraSettings, homeLink = false, onLeaveRequest }: Props) {
   const [scale, setScale] = useState(loadFontScale)
   const [open, setOpen] = useState(false)
   const panelId = useId()
@@ -24,15 +33,32 @@ export function Header({ title, step, settingsLabel = '글자 크기', extraSett
   return (
     <header className="app-header">
       <div className="app-header__row">
-        <strong className="brand" translate="no">{title}</strong>
+        <span className="app-header__left">
+          {homeLink && (
+            <Link href="/" className="btn btn--plain" aria-label="처음 화면으로">
+              <ChevronLeft /> 처음
+            </Link>
+          )}
+          <Link
+            href="/"
+            className="brand"
+            translate="no"
+            aria-label={`${title}, 처음 화면으로`}
+            onClick={(e) => {
+              if (onLeaveRequest?.('/')) e.preventDefault()
+            }}
+          >
+            {title}
+          </Link>
+        </span>
         <button
           type="button"
-          className="btn btn--ghost"
+          className="btn btn--plain"
           aria-expanded={open}
           aria-controls={panelId}
           onClick={() => setOpen((o) => !o)}
         >
-          <span aria-hidden="true">{open ? '▲' : '⚙'}</span> {open ? '닫기' : '설정'}
+          {open ? '완료' : <><TextSizeIcon /> 설정</>}
           <span className="sr-only"> ({settingsLabel})</span>
         </button>
       </div>

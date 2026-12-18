@@ -4,6 +4,13 @@ export const USE_MOCK = process.env.NEXT_PUBLIC_USE_MOCK === '1'
 
 const FALLBACK = '문제가 생겼어요. 잠시 후 다시 해 주세요.'
 
+/** 서버가 돌려준 오류. status로 '없는 코드(404)'와 '연결 실패'를 가른다. */
+export class ApiError extends Error {
+  constructor(message: string, readonly status: number) {
+    super(message)
+  }
+}
+
 export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response
   try {
@@ -16,7 +23,7 @@ export async function request<T>(path: string, init?: RequestInit): Promise<T> {
     throw new Error('연결이 잘 안 돼요. 잠시 후 다시 해 주세요.')
   }
   const body = await res.json().catch(() => ({}))
-  if (!res.ok) throw new Error((body as { error?: string }).error ?? FALLBACK)
+  if (!res.ok) throw new ApiError((body as { error?: string }).error ?? FALLBACK, res.status)
   return body as T
 }
 

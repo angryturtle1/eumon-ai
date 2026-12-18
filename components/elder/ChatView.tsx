@@ -2,6 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import { useSpeechInput } from '@/lib/voice/useSpeechInput'
 import type { ChatTurn } from '@/lib/types'
 import { CrisisCalls, CrisisCard } from './CrisisCard'
+import { ChatIcon, MicIcon, StopIcon } from './icons'
+
+const EXAMPLES = ['요즘 말할 사람이 없어서 심심해요', '제가 받을 수 있는 복지 도움이 있는지 궁금해요', '오늘은 그냥 이야기를 좀 하고 싶어요']
 
 interface Props {
   turns: ChatTurn[]
@@ -40,6 +43,13 @@ export function ChatView({ turns, crisisNotice, waiting, error, onSend, onEnd }:
         ? '말씀이 끝나면 글을 확인하고, 고칠 곳은 고친 뒤 보내기를 눌러 주세요.'
         : '')
 
+  /** 예시 말: 바로 보내지 않고 입력창에 넣어, 고치거나 그대로 보내게 한다 */
+  const pick = (example: string) => {
+    setText(example)
+    setEmptyTried(false)
+    inputRef.current?.focus()
+  }
+
   const send = async () => {
     const t = text.trim()
     if (waiting) return
@@ -59,9 +69,24 @@ export function ChatView({ turns, crisisNotice, waiting, error, onSend, onEnd }:
       <h1 id="chat-title" className="sr-only">AI와 이야기하기</h1>
       {crisisNotice && <CrisisCard notice={crisisNotice} />}
 
-      <div className="chat__log" aria-live="polite">
+      <div className={turns.length === 0 ? 'chat__log chat__log--empty' : 'chat__log'} aria-live="polite">
         {turns.length === 0 && (
-          <p className="lead center">편하게 말씀해 주세요. 혼잣말처럼 이야기하셔도 괜찮아요.</p>
+          <article className="card greet">
+            <span className="greet__who">
+              <ChatIcon /> AI
+            </span>
+            <p className="greet__text">
+              안녕하세요. 오늘 하루는 어떠셨어요? 편하게 말씀해 주세요. 혼잣말처럼 이야기하셔도 괜찮아요.
+            </p>
+            <div className="chips" role="group" aria-labelledby="chips-label">
+              <span id="chips-label" className="chips__label">이렇게 말씀하셔도 돼요 (누르면 입력창에 들어가요)</span>
+              {EXAMPLES.map((ex) => (
+                <button key={ex} type="button" className="chip" onClick={() => pick(ex)}>
+                  “{ex}”
+                </button>
+              ))}
+            </div>
+          </article>
         )}
         {turns.map((t, i) => (
           <div key={i} className={`bubble bubble--${t.role}`}>
@@ -69,7 +94,7 @@ export function ChatView({ turns, crisisNotice, waiting, error, onSend, onEnd }:
             {t.text}
           </div>
         ))}
-        {waiting && <div className="bubble bubble--ai">잠시만요…</div>}
+        {waiting && <div className="bubble bubble--ai bubble--typing">잠시만요…</div>}
         <div ref={bottom} />
       </div>
 
@@ -102,17 +127,24 @@ export function ChatView({ turns, crisisNotice, waiting, error, onSend, onEnd }:
         </p>
 
         <div className="composer__row">
-          {speech.supported && (
-            <button type="button" className="btn btn--ghost" aria-pressed={speech.listening} onClick={speech.toggle}>
-              <span aria-hidden="true">{speech.listening ? '⏹' : '🎤'}</span>
-              {speech.listening ? '멈추기' : '말로 하기'}
-            </button>
-          )}
+          <button
+            type="button"
+            className="btn btn--ghost"
+            aria-pressed={speech.listening}
+            disabled={!speech.available}
+            aria-describedby={speech.available ? undefined : speech.message ? 'utterance-help' : 'mic-off'}
+            onClick={speech.toggle}
+          >
+            {speech.listening ? <StopIcon /> : <MicIcon />}
+            {speech.listening ? '멈추기' : '말로 하기'}
+          </button>
           <button type="button" className="btn btn--primary" disabled={waiting} onClick={send}>
             {waiting ? '잠시만요…' : '보내기'}
           </button>
         </div>
-
+        {!speech.available && !speech.message && (
+          <p id="mic-off" className="hint">이 기기에서는 말로 하기를 쓸 수 없어요. 글로 써 주세요.</p>
+        )}
       </div>
     </section>
   )

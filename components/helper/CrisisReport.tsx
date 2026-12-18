@@ -1,4 +1,5 @@
 import { Dialog } from '@/components/elder/Dialog'
+import { PhoneIcon } from '@/components/elder/icons'
 
 const LINES = [
   { tel: '119', label: '119 응급' },
@@ -15,7 +16,7 @@ export function CrisisReport({ open, onClose }: { open: boolean; onClose: () => 
       <div className="calls">
         {LINES.map((l) => (
           <a key={l.tel} className="btn btn--danger" href={`tel:${l.tel}`}>
-            <span aria-hidden="true">📞</span> {l.label} 전화하기
+            <PhoneIcon /> {l.label} 전화하기
           </a>
         ))}
       </div>

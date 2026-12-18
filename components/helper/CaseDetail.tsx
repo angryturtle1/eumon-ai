@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { ConfirmDialog } from '@/components/elder/ConfirmDialog'
 import type { CaseCard } from '@/lib/types'
 import { SERVICE_LABEL, STATUS_LABEL } from './labels'
+import { AlertIcon, ChevronLeft } from '@/components/elder/icons'
 
 interface Props {
   card: CaseCard
@@ -19,7 +20,7 @@ export function CaseDetail({ card, busy, onAccept, onComplete, onCrisis }: Props
   return (
     <section className="stack">
       <Link href="/helper" className="btn btn--link">
-        <span aria-hidden="true">←</span> 목록으로
+        <ChevronLeft /> 목록으로
       </Link>
       <div className="row-between">
         <h1>{SERVICE_LABEL[card.serviceId]} 요청</h1>
@@ -61,7 +62,7 @@ export function CaseDetail({ card, busy, onAccept, onComplete, onCrisis }: Props
       {card.status === 'done' && <p className="notice">완료된 활동이에요. 수고하셨어요.</p>}
 
       <button type="button" className="btn btn--danger btn--block" onClick={onCrisis}>
-        <span aria-hidden="true">🚨</span> 위기 신고
+        <AlertIcon /> 위기 신고
       </button>
 
       <ConfirmDialog
