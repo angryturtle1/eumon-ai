@@ -1,4 +1,12 @@
-// 뼈대 (D가 생성). 담당: C. 자유롭게 덮어쓰세요.
+// 도움자: 접수 목록 (C)
+import { Suspense } from 'react'
+import { Loading } from '@/components/elder/Loading'
+import { HelperApp } from '@/components/helper/HelperApp'
+
 export default function Page() {
-  return <main className="p-6 text-xl">도움자 요청 목록 (준비 중)</main>;
+  return (
+    <Suspense fallback={<Loading />}>
+      <HelperApp />
+    </Suspense>
+  )
 }

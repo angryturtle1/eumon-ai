@@ -12,7 +12,7 @@
 
 ## 체크리스트
 ### 0~2시간
-- [x] 라우트 뼈대: `/` (초대코드 입력), `/elder` (대화), `/helper` (접수 목록·상세)
+- [x] 라우트 뼈대: `/elder/join` (초대코드 입력), `/elder` (대화), `/helper`·`/helper/[id]` (접수 목록·상세). Next.js App Router (`frontend/` Vite 버전은 삭제)
 - [x] 자체 mock: `lib/types.ts`를 보고 가짜 `ConversationRecord`, `CaseCard`를 `components/*/mock.ts`에 만든다
 
 ### 2~8시간
@@ -24,7 +24,7 @@
 - [x] 도움자 화면: `GET /api/helper/cases` 목록 → 상세(필요 요약 + 주제 카드 3~5개) → 수락/완료 버튼. 이름·연락처 필드 없음. '위기 신고' 버튼(109/119 안내와 대응 매뉴얼 문구)
 
 ### 8~16시간
-- [ ] 글 입력으로 D1~D3 흐름 전체 연결 (D의 API 연결, mock 전환은 환경변수)
+- [x] 글 입력으로 D1~D3 흐름 전체 연결 (D의 API 연결, 화면 자체 mock은 `NEXT_PUBLIC_USE_MOCK=1`)
 - [x] `lib/voice/stt.ts`: Web Speech API 음성 입력(지원 안 되면 글 입력으로 자동 대체), 말을 멈추면 확정 전에 어르신이 고칠 수 있게 입력창에 먼저 표시
 - [x] `lib/voice/tts.ts`: AI 답변 읽어 주기(켜고 끄기)
 

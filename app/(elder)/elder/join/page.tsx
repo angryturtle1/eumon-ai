@@ -1,4 +1,12 @@
-// 뼈대 (D가 생성). 담당: C. 자유롭게 덮어쓰세요.
+// 어르신: 초대코드 입력 (C)
+import { Suspense } from 'react'
+import { InviteForm } from '@/components/elder/InviteForm'
+import { Loading } from '@/components/elder/Loading'
+
 export default function Page() {
-  return <main className="p-6 text-xl">초대코드 입력 (준비 중)</main>;
+  return (
+    <Suspense fallback={<Loading />}>
+      <InviteForm />
+    </Suspense>
+  )
 }

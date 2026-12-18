@@ -1,4 +1,12 @@
-// 뼈대 (D가 생성). 담당: C. 자유롭게 덮어쓰세요.
+// 어르신: 동의 → 대화 → 결과 (C)
+import { Suspense } from 'react'
+import { ElderApp } from '@/components/elder/ElderApp'
+import { Loading } from '@/components/elder/Loading'
+
 export default function Page() {
-  return <main className="p-6 text-xl">어르신 메인 (준비 중)</main>;
+  return (
+    <Suspense fallback={<Loading />}>
+      <ElderApp />
+    </Suspense>
+  )
 }

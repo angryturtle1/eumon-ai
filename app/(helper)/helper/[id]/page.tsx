@@ -1,4 +1,17 @@
-// 뼈대 (D가 생성). 담당: C. 자유롭게 덮어쓰세요.
-export default function Page() {
-  return <main className="p-6 text-xl">과제카드 상세 (준비 중)</main>;
+// 도움자: 과제카드 상세 (C)
+import { Suspense } from 'react'
+import { Loading } from '@/components/elder/Loading'
+import { HelperApp } from '@/components/helper/HelperApp'
+
+async function Detail({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params
+  return <HelperApp caseId={decodeURIComponent(id)} />
+}
+
+export default function Page({ params }: PageProps<'/helper/[id]'>) {
+  return (
+    <Suspense fallback={<Loading />}>
+      <Detail params={params} />
+    </Suspense>
+  )
 }
