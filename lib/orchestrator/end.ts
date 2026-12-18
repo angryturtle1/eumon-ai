@@ -1,7 +1,7 @@
 // POST /api/conversations/:id/end 의 본체. docs/02-contract.md "오케스트레이션 규칙" 6단계를 그대로 구현.
 import { db, type Store } from '@/lib/db';
 import type { AlertItem, AnalyzeResult, ConversationRecord, ServiceOutcome } from '@/lib/types';
-import { analyzeConversation, handleService } from './deps';
+import { analyzeConversation, handleService, runWithConversation } from './deps';
 import { HttpError } from './errors';
 
 const RANK = { low: 0, mid: 1, high: 2, block: 3 } as const;
@@ -38,7 +38,7 @@ export async function endConversation(conversationId: string): Promise<Conversat
   if (!conv.transcript.some((t) => t.role === 'elder')) throw new HttpError(400, '아직 나눈 이야기가 없어요.');
 
   // 1. 분석 (대화 종료 시 1회)
-  const analysis = await analyzeConversation({ transcript: conv.transcript });
+  const analysis = await runWithConversation(conversationId, () => analyzeConversation({ transcript: conv.transcript }));
   await store.saveAnalysis(conversationId, analysis);
   const alerts = await store.listAlerts({ conversationId });
   const evidence = evidenceOf(analysis, conv);
@@ -56,7 +56,8 @@ export async function endConversation(conversationId: string): Promise<Conversat
   const outcomes: ServiceOutcome[] = [];
   for (const serviceId of analysis.services) {
     try {
-      outcomes.push(await handleService({ serviceId, analysis, transcript: conv.transcript }));
+      outcomes.push(await runWithConversation(conversationId, () =>
+        handleService({ serviceId, analysis, transcript: conv.transcript })));
     } catch (e) {
       console.error(`[end] handleService(${serviceId}) 실패`, e);
     }
