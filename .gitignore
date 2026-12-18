@@ -1,7 +1,29 @@
+# dependencies
 node_modules/
+/.pnp
+.pnp.*
+
+# next.js
 .next/
+/out/
+/build
+next-env.d.ts
+*.tsbuildinfo
+
+# env files (키는 .env.local에만. .env.example은 이름만 적어 커밋)
 .env
-.env.local
 .env*.local
+.env.*
+!.env.example
+
+# supabase CLI 로컬 산출물
+supabase/.temp/
+supabase/.branches/
+
+# misc
 .DS_Store
+*.pem
 *.log
+.vercel
+.idea/
+/coverage
