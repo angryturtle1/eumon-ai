@@ -1,1 +1,74 @@
-[]
+[
+  {
+    "id": "basic_pension",
+    "name": "기초연금",
+    "provider": "보건복지부",
+    "target": "만 65세 이상 어르신",
+    "eligibility": "소득인정액이 선정기준액(소득 하위 70%) 이하인 경우, 정확한 기준은 문의",
+    "contact": "보건복지상담센터 129, 국민연금공단 1355, 주소지 행정복지센터",
+    "region": "전국",
+    "url": "https://m.korea.kr/multi/visualNewsView.do?newsId=148930893",
+    "checkedAt": "2026-12-18",
+    "keywords": ["기초연금", "연금", "생활비", "노후"]
+  },
+  {
+    "id": "elder_care",
+    "name": "노인맞춤돌봄서비스",
+    "provider": "보건복지부",
+    "target": "만 65세 이상 중 독거·조손가구 등 돌봄이 필요한 어르신",
+    "eligibility": "기초생활수급자·차상위계층·기초연금수급자 중 대상자 선정 조사로 결정",
+    "contact": "주소지 읍·면·동 행정복지센터",
+    "region": "전국",
+    "url": "https://www.mohw.go.kr/menu.es?mid=a10712010400",
+    "checkedAt": "2026-12-18",
+    "keywords": ["돌봄", "혼자", "독거", "안부", "가사", "외로움"]
+  },
+  {
+    "id": "emergency_welfare",
+    "name": "긴급복지지원",
+    "provider": "보건복지부",
+    "target": "갑작스러운 위기 사유로 생계 유지가 어려운 분",
+    "eligibility": "위기 사유 등을 확인 후 결정, 정확한 기준은 문의",
+    "contact": "보건복지상담센터 129, 주소지 시군구청·행정복지센터",
+    "region": "전국",
+    "url": "https://www.bokjiro.go.kr/ssis-tbu/cms/pc/news/promotion/1188913_1118.html",
+    "checkedAt": "2026-12-18",
+    "keywords": ["긴급", "위기", "생계", "갑자기", "끼니", "생활비"]
+  },
+  {
+    "id": "livelihood_benefit",
+    "name": "기초생활보장 생계급여",
+    "provider": "보건복지부",
+    "target": "소득인정액이 생계급여 선정기준 이하인 가구",
+    "eligibility": "소득인정액과 부양의무자 기준 확인 후 결정",
+    "contact": "보건복지상담센터 129, 주소지 행정복지센터",
+    "region": "전국",
+    "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148931016",
+    "checkedAt": "2026-12-18",
+    "keywords": ["생계급여", "기초생활", "수급", "생활비", "끼니", "먹고살기"]
+  },
+  {
+    "id": "elder_jobs",
+    "name": "노인일자리 및 사회활동 지원",
+    "provider": "보건복지부",
+    "target": "만 65세 이상(일부 유형 60세 이상)",
+    "eligibility": "유형별로 다름, 공익활동은 기초연금수급자 대상",
+    "contact": "주소지 행정복지센터, 노인복지관, 시니어클럽",
+    "region": "전국",
+    "url": "https://m.korea.kr/multi/visualNewsView.do?newsId=148930448",
+    "checkedAt": "2026-12-18",
+    "keywords": ["일자리", "소일거리", "용돈", "사회활동", "봉사"]
+  },
+  {
+    "id": "energy_voucher",
+    "name": "에너지바우처",
+    "provider": "한국에너지공단",
+    "target": "기초생활수급 세대 중 노인 등이 있는 세대",
+    "eligibility": "소득기준과 세대원 특성 기준을 모두 충족해야 함, 정확한 기준은 문의",
+    "contact": "주소지 행정복지센터, 복지로 온라인",
+    "region": "전국",
+    "url": "https://www.bokjiro.go.kr/ssis-tbu/cms/pc/news/promotion/1307467_1118.html",
+    "checkedAt": "2026-12-18",
+    "keywords": ["난방비", "전기요금", "가스비", "추위", "더위", "냉방"]
+  }
+]
