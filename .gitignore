@@ -5,3 +5,8 @@ node_modules/
 .env*.local
 .DS_Store
 *.log
+
+# IDE 설정 / 로컬 AI 에이전트 스킬
+.idea/
+.agents/
+.claude/
