@@ -16,7 +16,7 @@ export const SERVICES: ServiceDef[] = [
     id: 'welfare_guide',
     label: '공식 복지서비스 안내',
     mode: 'instant',
-    enabled: false,
+    enabled: true,
     order: 2,
     detectHint:
       '기초연금, 돌봄, 식사 지원, 생활비 같은 지원 제도를 궁금해하거나 끼니·생활이 어렵다는 이야기를 하는 대화. 받을 수 있는 공식 제도를 알려 줄 수 있는 경우.',

@@ -9,6 +9,7 @@
     "region": "전국",
     "url": "https://m.korea.kr/multi/visualNewsView.do?newsId=148930893",
     "checkedAt": "2026-12-18",
+    "minAge": 65,
     "keywords": ["기초연금", "연금", "생활비", "노후"]
   },
   {
@@ -21,6 +22,7 @@
     "region": "전국",
     "url": "https://www.mohw.go.kr/menu.es?mid=a10712010400",
     "checkedAt": "2026-12-18",
+    "minAge": 65,
     "keywords": ["돌봄", "혼자", "독거", "안부", "가사", "외로움"]
   },
   {
@@ -33,7 +35,7 @@
     "region": "전국",
     "url": "https://www.bokjiro.go.kr/ssis-tbu/cms/pc/news/promotion/1188913_1118.html",
     "checkedAt": "2026-12-18",
-    "keywords": ["긴급", "위기", "생계", "갑자기", "끼니", "생활비"]
+    "keywords": ["긴급복지", "긴급지원", "위기 상황", "생계가", "생계비", "끼니", "한 끼", "굶", "돈이 없", "생활비"]
   },
   {
     "id": "livelihood_benefit",
@@ -45,7 +47,7 @@
     "region": "전국",
     "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148931016",
     "checkedAt": "2026-12-18",
-    "keywords": ["생계급여", "기초생활", "수급", "생활비", "끼니", "먹고살기"]
+    "keywords": ["생계급여", "기초생활", "기초수급", "수급자", "생활비", "끼니", "한 끼", "굶", "돈이 없", "먹고살기", "먹고 살기"]
   },
   {
     "id": "elder_jobs",
@@ -57,7 +59,8 @@
     "region": "전국",
     "url": "https://m.korea.kr/multi/visualNewsView.do?newsId=148930448",
     "checkedAt": "2026-12-18",
-    "keywords": ["일자리", "소일거리", "용돈", "사회활동", "봉사"]
+    "minAge": 60,
+    "keywords": ["일자리", "소일거리", "용돈", "사회활동", "봉사활동"]
   },
   {
     "id": "energy_voucher",
@@ -69,6 +72,6 @@
     "region": "전국",
     "url": "https://www.bokjiro.go.kr/ssis-tbu/cms/pc/news/promotion/1307467_1118.html",
     "checkedAt": "2026-12-18",
-    "keywords": ["난방비", "전기요금", "가스비", "추위", "더위", "냉방"]
+    "keywords": ["난방", "보일러", "기름값", "전기요금", "전기세", "가스비", "가스요금", "추위", "더위", "냉방"]
   }
 ]
