@@ -5,7 +5,7 @@ const KEY = 'eumon.fontScale'
 
 export const SIZES = [
   { label: '보통', value: 1 },
-  { label: '크게', value: 1.12 },   // 22px
+  { label: '크게', value: 1.1 },    // 22px
   { label: '아주 크게', value: 1.25 }, // 25px: 360px 폰에서 한 줄 13자 안팎
 ]
 

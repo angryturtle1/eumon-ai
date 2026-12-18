@@ -3,14 +3,13 @@ import type { CaseCard } from '@/lib/types'
 
 const mocks = () => import('./mock')
 
-/** 수락 대기 + 진행 중. (API 기본값은 수락 대기만이라, 수락한 건을 완료하러 다시 들어올 수 있게 같이 받는다) */
+/** 수락 대기 + 진행 중 + 완료. (API 기본값은 수락 대기만이라, 탭마다 건수를 보이려고 셋 다 받는다) */
 export async function listCases() {
   if (USE_MOCK) return (await mocks()).mockListCases()
-  const [waiting, matched] = await Promise.all([
-    request<CaseCard[]>('/api/helper/cases'),
-    request<CaseCard[]>('/api/helper/cases?status=matched'),
-  ])
-  return [...waiting, ...matched]
+  const lists = await Promise.all(
+    ['', '?status=matched', '?status=done'].map((q) => request<CaseCard[]>(`/api/helper/cases${q}`)),
+  )
+  return lists.flat()
 }
 
 export async function acceptCase(id: string) {

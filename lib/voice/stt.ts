@@ -41,8 +41,8 @@ export interface SttHandlers {
   /** 인식 중/인식된 글자 전체(지금까지). 입력창에 먼저 보여 주고 어르신이 고칠 수 있게 한다. */
   onText: (text: string) => void
   onEnd: () => void
-  /** 사람이 읽을 수 있는 오류 문구 */
-  onError: (message: string) => void
+  /** 사람이 읽을 수 있는 오류 문구. blocked면 이 기기에서 마이크를 쓸 수 없는 상태(권한 거부·마이크 없음) */
+  onError: (message: string, blocked: boolean) => void
 }
 
 export interface SttSession {
@@ -51,6 +51,9 @@ export interface SttSession {
   /** 결과를 버리고 즉시 멈춤 (보내기를 누른 뒤 늦게 오는 결과 방지) */
   abort: () => void
 }
+
+/** 다시 눌러도 소용없는 오류: '말로 하기'를 끈다 */
+const BLOCKING = new Set(['not-allowed', 'service-not-allowed', 'audio-capture'])
 
 const ERROR_MESSAGES: Record<string, string> = {
   'not-allowed': '마이크를 사용할 수 없어요. 글로 써서 이야기해 주세요.',
@@ -63,7 +66,7 @@ const ERROR_MESSAGES: Record<string, string> = {
 export function startStt(handlers: SttHandlers): SttSession | null {
   const Ctor = getCtor()
   if (!Ctor) {
-    handlers.onError('이 브라우저에서는 음성 입력을 쓸 수 없어요. 글로 써 주세요.')
+    handlers.onError('이 브라우저에서는 음성 입력을 쓸 수 없어요. 글로 써 주세요.', true)
     return null
   }
   const rec = new Ctor()
@@ -78,14 +81,14 @@ export function startStt(handlers: SttHandlers): SttSession | null {
   }
   rec.onerror = (e) => {
     if (e.error === 'aborted') return
-    handlers.onError(ERROR_MESSAGES[e.error] ?? '음성 입력에 문제가 생겼어요. 글로 써 주세요.')
+    handlers.onError(ERROR_MESSAGES[e.error] ?? '음성 입력에 문제가 생겼어요. 글로 써 주세요.', BLOCKING.has(e.error))
   }
   rec.onend = () => handlers.onEnd()
 
   try {
     rec.start()
   } catch {
-    handlers.onError('음성 입력을 시작하지 못했어요. 글로 써 주세요.')
+    handlers.onError('음성 입력을 시작하지 못했어요. 글로 써 주세요.', false)
     return null
   }
   return {

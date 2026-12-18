@@ -7,6 +7,7 @@ export function useSpeechInput(onText: (text: string) => void) {
   const session = useRef<SttSession | null>(null)
   const [listening, setListening] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
+  const [blocked, setBlocked] = useState(false) // 권한 거부·마이크 없음
 
   /** 결과를 버리고 멈춤. 보내기 직전에 불러서 보낸 글이 다시 채워지지 않게 한다. */
   const discard = useCallback(() => {
@@ -28,10 +29,11 @@ export function useSpeechInput(onText: (text: string) => void) {
         session.current = null
         setListening(false)
       },
-      onError: (m) => {
+      onError: (m, isBlocked) => {
         session.current = null
         setMessage(m)
         setListening(false)
+        if (isBlocked) setBlocked(true)
       },
     })
     session.current = s
@@ -40,5 +42,7 @@ export function useSpeechInput(onText: (text: string) => void) {
 
   useEffect(() => () => session.current?.abort(), [])
 
-  return { supported: isSttSupported(), listening, message, toggle, discard }
+  /** 말로 하기를 쓸 수 있는가. false면 버튼을 비활성으로 보여 준다 (숨기지 않음) */
+  const available = isSttSupported() && !blocked
+  return { available, listening, message, toggle, discard }
 }

@@ -75,11 +75,37 @@ export const AlertIcon = (p: P) => (
   </Base>
 )
 
+export const InboxIcon = (p: P) => (
+  <Base {...p}>
+    <path d="M3.5 13.5 6 5.5h12l2.5 8M3.5 13.5V18a1.5 1.5 0 0 0 1.5 1.5h14a1.5 1.5 0 0 0 1.5-1.5v-4.5M3.5 13.5h5l1 2h5l1-2h5" />
+  </Base>
+)
+
+export const CheckCircleIcon = (p: P) => (
+  <Base {...p}>
+    <circle cx="12" cy="12" r="8.5" />
+    <path d="m8.5 12.2 2.4 2.4 4.6-4.8" />
+  </Base>
+)
+
+export const ChatIcon = (p: P) => (
+  <Base {...p}>
+    <path d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8.5A1.5 1.5 0 0 1 19 17h-8l-4.5 3.5V17H5a1.5 1.5 0 0 1-1.5-1.5V7A1.5 1.5 0 0 1 5 5.5Z" />
+  </Base>
+)
+
+export const SearchIcon = (p: P) => (
+  <Base {...p}>
+    <circle cx="11" cy="11" r="6.5" />
+    <path d="m16 16 4 4" />
+  </Base>
+)
+
 /** 첫 화면 표지: 두 고리가 이어진 모양 (이음) */
 export function EumonMark({ size = 96 }: { size?: number }) {
   return (
     <svg viewBox="0 0 96 96" width={size} height={size} aria-hidden="true" focusable="false" className="mark">
-      <rect width="96" height="96" rx="22" fill="var(--blue)" />
+      <rect width="96" height="96" rx="22" fill="var(--accent)" />
       <circle cx="38" cy="48" r="17" fill="none" stroke="#fff" strokeWidth="7" />
       <circle cx="58" cy="48" r="17" fill="none" stroke="#fff" strokeWidth="7" opacity=".72" />
     </svg>

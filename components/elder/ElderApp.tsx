@@ -71,6 +71,7 @@ function ElderFlow({ elderId }: { elderId: string }) {
         step={{ ...STEPS[c.stage], total: 3 }}
         settingsLabel={tts.supported ? '글자 크기 · 소리' : '글자 크기'}
         extraSettings={ttsSetting}
+        onLeaveRequest={guard.request}
       />
       <main className="page">
         {c.stage === 'consent' && <ConsentForm busy={c.busy} error={c.error} onStart={c.start} />}

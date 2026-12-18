@@ -4,7 +4,7 @@ import { SERVICE_LABEL, STATUS_LABEL } from './labels'
 import { ChevronRight } from '@/components/elder/icons'
 
 export function CaseList({ cases }: { cases: CaseCard[] }) {
-  if (cases.length === 0) return <p className="lead">지금 접수된 건이 없어요. 새 건이 들어오면 여기에 보여요.</p>
+  if (cases.length === 0) return null // 빈 화면 카드는 HelperApp이 탭별로 보여 준다
   return (
     <ul className="list">
       {cases.map((c) => (

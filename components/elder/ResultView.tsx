@@ -1,5 +1,6 @@
 import type { ElderRecord } from './api'
 import { CrisisCard } from './CrisisCard'
+import { ChatIcon, InboxIcon } from './icons'
 
 const BLOCKED_NOTICE =
   '혼자 견디지 않으셔도 돼요. 지금 바로 109나 119에 전화하실 수 있어요. 이 이야기는 운영팀에도 알렸어요.'
@@ -18,9 +19,15 @@ export function ResultView({ record, onAgain }: { record: ElderRecord; onAgain: 
       {blocked ? (
         <CrisisCard notice={BLOCKED_NOTICE} />
       ) : record.outcomes.length === 0 && inReview ? (
-        <p className="lead">{REVIEW_NOTICE}</p>
+        <div className="empty">
+          <span className="empty__icon"><InboxIcon /></span>
+          <p className="lead">{REVIEW_NOTICE}</p>
+        </div>
       ) : record.outcomes.length === 0 ? (
-        <p className="lead">오늘은 따로 이어 드릴 일은 없어요. 또 이야기하고 싶으실 때 언제든 오세요.</p>
+        <div className="empty">
+          <span className="empty__icon"><ChatIcon /></span>
+          <p className="lead">오늘은 따로 이어 드릴 일은 없어요. 또 이야기하고 싶으실 때 언제든 오세요.</p>
+        </div>
       ) : (
         record.outcomes.map((o, i) => (
           <article key={`${o.serviceId}-${i}`} className="card">
