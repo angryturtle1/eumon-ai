@@ -7,7 +7,8 @@ export function listServices(): ServiceDef[] {
 }
 
 export async function handleService(input: HandleInput): Promise<ServiceOutcome> {
-  if (process.env.USE_MOCK === '1') return mockHandle(input);
+  // welfare_guide는 LLM·외부 호출이 없어 mock에서도 실제 검색을 쓴다 (mockHandle은 말동무 응답)
+  if (process.env.USE_MOCK === '1' && input.serviceId !== 'welfare_guide') return mockHandle(input);
 
   switch (input.serviceId) {
     case 'companion':
