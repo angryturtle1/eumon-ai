@@ -39,6 +39,8 @@ create table if not exists conversations (
   needs_expert       boolean not null default false,
   need_summary       text,
   reason             text,
+  evidence_enc       text,                 -- 근거 발화(mid 이상) 암호문. 경보가 없어도 저장 (절대 규칙 3)
+  evidence_expires_at timestamptz,         -- 저장 + 30일. 지나면 purge_expired_alerts()가 비움
   -- 동의 2종이 모두 있어야 대화를 시작할 수 있음
   constraint conversations_consents check (consent_processing and consent_share)
 );
@@ -116,15 +118,18 @@ create table if not exists welfare_services (
   tags        text[] not null default '{}'
 );
 
--- 만료된 근거 발화 삭제 (lib/db/alerts.ts의 purgeExpiredEvidence가 호출, 수동 실행도 가능)
+-- 만료된 근거 발화 삭제 (경보 행 삭제 + 대화의 근거 발화 비움) (lib/db/alerts.ts의 purgeExpiredEvidence가 호출, 수동 실행도 가능)
 create or replace function public.purge_expired_alerts()
 returns integer
 language sql
 security definer
 set search_path = public
 as $$
-  with d as (delete from alerts where expires_at < now() returning 1)
-  select count(*)::integer from d
+  with c as (
+    update conversations set evidence_enc = null, evidence_expires_at = null
+    where evidence_expires_at < now() returning 1
+  ), d as (delete from alerts where expires_at < now() returning 1)
+  select ((select count(*) from d) + (select count(*) from c))::integer
 $$;
 
 -- ---------- 행 수준 보안 (최소) ----------
