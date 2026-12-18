@@ -19,17 +19,12 @@
 | `llm.ts` | LLM 호출 유일 지점 (마스킹·재시도·사용량 기록·`data_collection: deny`) |
 | `mask.ts` | 이름·전화·주소 등 마스킹 |
 | `rules.json` / `rules.ts` | 위험 표현 규칙 (`block`은 늘리는 쪽으로만), `checkRules(text)` |
-| `crisis.ts` | 차단 시 고정 안내문 (109/112/119) |
+| `crisis.ts` | 차단 시 고정 안내문. 번호는 B의 `getHotline()`(109/112/119) |
 | `chat.ts` / `analyze.ts` / `summarize.ts` | 세 함수 실제 구현 |
 | `combine.ts` | 규칙+AI 결합, 근거 검증, 서비스 후처리 (순수 함수) |
 | `usage.ts` | LLM 호출 수·토큰 기록 (내용은 남기지 않음) |
-| `contract-types.ts` | **임시** 계약 타입 사본 |
-| `services.ts` / `mock-services.ts` | 서비스 목록 통로 (**임시** mock) |
-
-## 다른 사람 결과물이 올라오면 바꿀 곳 (A가 함)
-1. D가 `lib/types.ts`를 올리면 → `contract-types.ts` 내용을 `export type * from '../types';` 한 줄로.
-2. B가 `lib/services/index.ts`를 올리면 → `services.ts`에서 `listServices()`를 쓰도록 교체.
-3. B가 `lib/services/hotlines.ts`를 올리면 → `crisis.ts` 번호를 거기서 읽도록 교체.
+| `contract-types.ts` | `lib/types.ts` re-export |
+| `services.ts` | 서비스 목록 통로 (B의 `listServices()`) |
 
 ## 단독 테스트 (의존성 없음, Node 22.18+/24)
 ```bash
