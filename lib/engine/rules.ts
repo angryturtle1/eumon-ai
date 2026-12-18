@@ -40,9 +40,39 @@ function compile(file: RulesFile): Compiled[] {
 
 const COMPILED = compile(rulesData as RulesFile);
 
-/** 공백·문장부호·기호를 지우고 소문자로. "죽고 싶어", "죽.고.싶.어", "죽고~싶어"가 같은 문자열이 된다. */
+/**
+ * 공백·문장부호·기호를 지우고 소문자로. "죽고 싶어", "죽.고.싶.어", "죽고~싶어"가 같은 문자열이 된다.
+ * 풀어 쓴 자모("ㅈ ㅏ 살")는 글자로 다시 조립한다("자살").
+ * 주의: 띄어쓰기를 지우면 단어 경계를 넘는 오탐("혼자 살아" → "혼자살아")이 생기므로 rules.json에서 lookbehind로 막는다.
+ */
 export function normalize(text: string): string {
-  return text.normalize('NFC').toLowerCase().replace(/[\s\p{P}\p{S}]+/gu, '');
+  return composeJamo(text.normalize('NFC').toLowerCase().replace(/[\s\p{P}\p{S}]+/gu, ''));
+}
+
+const CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+const JUNG = 'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ';
+const JONG = ['', 'ㄱ', 'ㄲ', 'ㄳ', 'ㄴ', 'ㄵ', 'ㄶ', 'ㄷ', 'ㄹ', 'ㄺ', 'ㄻ', 'ㄼ', 'ㄽ', 'ㄾ', 'ㄿ', 'ㅀ', 'ㅁ', 'ㅂ', 'ㅄ', 'ㅅ', 'ㅆ', 'ㅇ', 'ㅈ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'];
+
+/** 호환 자모 "초성+중성(+종성)" 연속을 완성형 글자로 합친다. 모음이 없는 "ㅈㅅ", "ㅋㅋ"는 그대로 둔다. */
+export function composeJamo(s: string): string {
+  if (!/[ㄱ-ㅣ]/.test(s)) return s;
+  const chars = [...s];
+  let out = '';
+  for (let i = 0; i < chars.length; i++) {
+    const l = CHO.indexOf(chars[i]);
+    const v = i + 1 < chars.length ? JUNG.indexOf(chars[i + 1]) : -1;
+    if (l < 0 || v < 0) {
+      out += chars[i];
+      continue;
+    }
+    let t = 0;
+    const next = chars[i + 2];
+    const afterNext = chars[i + 3];
+    if (next && JONG.indexOf(next) > 0 && !(afterNext && JUNG.includes(afterNext))) t = JONG.indexOf(next);
+    out += String.fromCharCode(0xac00 + (l * 21 + v) * 28 + t);
+    i += t ? 2 : 1;
+  }
+  return out;
 }
 
 export function checkRules(text: string): RuleResult {
