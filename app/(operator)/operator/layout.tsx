@@ -4,7 +4,7 @@ export default function OperatorLayout({ children }: LayoutProps<'/operator'>) {
     <div className="min-h-full flex-1 bg-neutral-50 text-neutral-900">
       <header className="border-b border-neutral-200 bg-white">
         <div className="mx-auto flex w-full max-w-3xl items-center gap-3 px-4 py-3">
-          <span className="font-bold">이음ON 운영자</span>
+          <span className="font-bold">EUMEON 다 이음 & Beyond 운영자</span>
           <span className="text-sm text-neutral-500">협력 복지관 · 가상 데이터</span>
         </div>
       </header>

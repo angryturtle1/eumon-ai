@@ -13,7 +13,7 @@ export function Home() {
       <main className="page home">
         <section className="home__hero">
           <EumonMark size={88} />
-          <h1 className="home__title" translate="no">이음ON</h1>
+          <h1 className="home__title" translate="no">EUMEON 다 이음 & Beyond</h1>
           <p className="lead home__lead">AI와 편하게 이야기하세요. 도움이 필요하면 알맞은 곳으로 이어 드려요.</p>
         </section>
 

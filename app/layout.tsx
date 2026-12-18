@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "이음ON",
+  title: "EUMEON 다 이음 & Beyond",
   description: "어르신 요청을 공식 복지서비스와 인증 도움자로 잇는 시제품",
 };
 
