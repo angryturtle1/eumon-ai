@@ -1,12 +1,38 @@
+# dependencies
 node_modules/
-.next/
-.env
-.env.local
-.env*.local
-.DS_Store
-*.log
+/.pnp
+.pnp.*
 
-# IDE 설정 / 로컬 AI 에이전트 스킬
+# next.js
+.next/
+/out/
+/build
+next-env.d.ts
+*.tsbuildinfo
+
+# env files (키는 .env.local에만. .env.example은 이름만 적어 커밋)
+.env
+.env*.local
+.env.*
+!.env.example
+
+# supabase CLI 로컬 산출물
+supabase/.temp/
+supabase/.branches/
+
+# misc
+.DS_Store
+*.pem
+*.log
+.vercel
 .idea/
+/coverage
+
+# Claude Code 개인 설정
+.claude/settings.local.json
+
+# eval 실행 산출물 (report.md는 실제 LLM 측정 결과만 커밋)
+eval/results.json
+
 .agents/
 .claude/

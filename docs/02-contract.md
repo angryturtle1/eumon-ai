@@ -158,7 +158,7 @@ profiles(id, role: 'elder'|'helper'|'operator', display_name)
 invite_codes(code, elder_id, used_at)
 conversations(id, elder_id, created_at, ended_at, consent_processing, consent_share,
               clarify_count, status, risk_level, rule_hit, llm_risk, services text[], needs_expert,
-              need_summary, reason)
+              need_summary, reason, evidence_enc, evidence_expires_at)   -- 근거 발화 암호화, 30일 뒤 비움
 turns(id, conversation_id, role, text, created_at)          -- STT 텍스트만. 음성 컬럼 없음
 outcomes(id, conversation_id, service_id, mode, status, payload jsonb)   -- topicCards/services 등
 alerts(id, conversation_id, risk_level, reason_kind, evidence_enc text, status, action,
