@@ -13,7 +13,7 @@ interface Props {
   /** 처음 화면(/)으로 돌아가는 버튼을 보일지. 도움자 화면용 (어르신 대화 중에는 실수로 나가지 않게 두지 않음) */
   homeLink?: boolean
   /**
-   * 로고(EUMEON 다 이음 & Beyond)를 눌러 처음 화면으로 가려 할 때 부른다. true를 돌려주면 이동을 멈춘다.
+   * 로고(이음 & Beyond)를 눌러 처음 화면으로 가려 할 때 부른다. true를 돌려주면 이동을 멈춘다.
    * 어르신 대화 중에는 '나가실까요?' 확인창을 먼저 띄우는 데 쓴다.
    */
   onLeaveRequest?: (href: string) => boolean

@@ -55,10 +55,10 @@ export function InviteForm() {
 
   return (
     <>
-      <Header title="EUMEON 다 이음 & Beyond" />
+      <Header title="이음 & Beyond" />
       <main className="page">
         <form className="stack" onSubmit={submit} noValidate>
-          <h1>EUMEON 다 이음 & Beyond에 오신 것을 환영합니다</h1>
+          <h1>이음 & Beyond에 오신 것을 환영합니다</h1>
           <p className="lead">가까운 복지관에서 받은 초대코드를 입력해 주세요.</p>
           <label htmlFor="code" className="label">초대코드</label>
           <input

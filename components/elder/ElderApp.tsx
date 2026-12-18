@@ -67,7 +67,7 @@ function ElderFlow({ elderId }: { elderId: string }) {
   return (
     <>
       <Header
-        title="EUMEON 다 이음 & Beyond"
+        title="이음 & Beyond"
         step={{ ...STEPS[c.stage], total: 3 }}
         settingsLabel={tts.supported ? '글자 크기 · 소리' : '글자 크기'}
         extraSettings={ttsSetting}
