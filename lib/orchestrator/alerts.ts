@@ -3,14 +3,17 @@ import { db } from '@/lib/db';
 import type { AlertItem } from '@/lib/types';
 import { runWithConversation, summarize } from './deps';
 import { HttpError } from './errors';
+import { DEFAULT_AGENCY } from './agencies';
 
 export type AlertAction = NonNullable<AlertItem['action']>;
 export const ALERT_ACTIONS: AlertAction[] = ['link', 'false_positive', 'watch'];
 
-// 데모용 담당 기관 문자열. 실제 기관과 연동하지 않음 (전달됨 상태만 표시)
-export const DEFAULT_AGENCY = '정신건강복지센터';
+export { AGENCIES, DEFAULT_AGENCY } from './agencies';
 
-export async function resolveAlert(alertId: string, action: AlertAction, actorId: string | null = null): Promise<AlertItem> {
+// agency: 연계 시 운영자가 고른 담당 기관 이름 (데모 문자열, agencies.ts 목록 안에서만)
+export async function resolveAlert(
+  alertId: string, action: AlertAction, actorId: string | null = null, agency: string = DEFAULT_AGENCY,
+): Promise<AlertItem> {
   const store = db();
   const alert = await store.getAlert(alertId);
   if (!alert) throw new HttpError(404, '경보를 찾을 수 없어요 (만료되었을 수 있어요).');
@@ -23,7 +26,7 @@ export async function resolveAlert(alertId: string, action: AlertAction, actorId
     if (!conv?.analysis) throw new HttpError(409, '분석이 끝나지 않은 대화라 연계할 수 없어요.');
     const analysis = conv.analysis;
     const summary = await runWithConversation(conv.id, () => summarize({ transcript: conv.transcript, analysis }));
-    await store.saveReferral(conv.id, DEFAULT_AGENCY, summary);
+    await store.saveReferral(conv.id, agency, summary);
     await store.setStatus(conv.id, 'linked');
     updated = await store.updateAlert(alertId, { status: 'linked', action, resolvedAt: new Date().toISOString() });
   } else if (action === 'false_positive') {

@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState, type ReactNode } from 'react';
 import type { AlertItem, ConversationRecord } from '@/lib/types';
+import { AGENCIES, DEFAULT_AGENCY } from '@/lib/orchestrator/agencies';
 import {
   ALERT_STATUS_LABEL, CONVERSATION_STATUS_LABEL, REASON_LABEL, RISK_LABEL, RISK_STYLE, formatTime,
 } from './labels';
@@ -51,6 +52,7 @@ export function AlertDetail({ alertId }: { alertId: string }) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<Action | null>(null);
   const [copied, setCopied] = useState(false);
+  const [agency, setAgency] = useState<string>(DEFAULT_AGENCY);   // 연계할 담당 기관 (데모 문자열)
 
   const [version, setVersion] = useState(0);   // 조치 후 다시 불러오기용
 
@@ -63,13 +65,13 @@ export function AlertDetail({ alertId }: { alertId: string }) {
   }, [alertId, version]);
 
   const act = async (action: Action) => {
-    if (action === 'link' && !window.confirm('담당 기관에 요약 파일을 만들어 전달할까요?')) return;
+    if (action === 'link' && !window.confirm(`${agency}에 요약 파일을 만들어 전달할까요?`)) return;
     setBusy(action);
     try {
       await getJson<AlertItem>(`/api/alerts/${alertId}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action }),
+        body: JSON.stringify(action === 'link' ? { action, agency } : { action }),
       });
       setVersion((v) => v + 1);
     } catch (e) {
@@ -134,7 +136,14 @@ export function AlertDetail({ alertId }: { alertId: string }) {
       </section>
 
       {!closed && (
-        <section className="flex flex-wrap gap-2">
+        <section className="flex flex-wrap items-center gap-2">
+          <label className="flex items-center gap-2 text-sm text-neutral-700">
+            담당 기관
+            <select value={agency} onChange={(e) => setAgency(e.target.value)} disabled={busy !== null}
+              className="rounded-lg border border-neutral-400 bg-white px-3 py-2.5 text-base text-neutral-900">
+              {AGENCIES.map((a) => <option key={a} value={a}>{a}</option>)}
+            </select>
+          </label>
           <button onClick={() => act('link')} disabled={busy !== null}
             className="rounded-lg bg-blue-700 px-5 py-2.5 font-semibold text-white disabled:opacity-50">
             {busy === 'link' ? '요약 만드는 중…' : '연계'}
