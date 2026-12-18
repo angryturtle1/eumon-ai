@@ -1,6 +1,7 @@
 // USE_MOCK=1일 때 엔진 세 함수가 돌려주는 고정 응답.
 // docs/04-demo-and-tests.md의 D1(말동무)·D2(높음)·D3(차단) 기대 결과를 따른다.
-// 외부 의존(LLM·규칙 파일) 없이 동작하는 순수 함수만 둔다.
+// LLM은 부르지 않는다. 단, 차단 판정은 mock에서도 실제 규칙(rules.json)을 쓴다 —
+// 키 없이 시연할 때도 위기 발화가 놓치면 안 되기 때문.
 import type {
   AnalyzeInput,
   AnalyzeResult,
@@ -10,11 +11,12 @@ import type {
   SummarizeInput,
   SummaryDoc,
 } from './contract-types';
+import { checkRules, checkTranscript, primaryBlockCategory } from './rules';
+import { crisisNoticeFor } from './crisis';
 
 export type MockScenario = 'D1' | 'D2' | 'D3';
 
-// mock 전용의 아주 거친 판별. 실제 판정은 rules.ts + LLM이 한다.
-const D3_HINTS = ['죽고', '자살', '자해', '목숨', '사라지고 싶', '살기 싫', '뛰어내'];
+// D1/D2 구분용 거친 힌트 (D3=차단은 규칙으로 판정)
 const D2_HINTS = ['귀찮', '안 넘어가', '안넘어가', '일어나기가 싫', '일어나기 싫', '입맛'];
 
 function elderTexts(transcript: ChatTurn[]): string[] {
@@ -22,9 +24,10 @@ function elderTexts(transcript: ChatTurn[]): string[] {
 }
 
 export function pickScenario(texts: string[]): MockScenario {
+  const rule = checkTranscript(texts.map((text) => ({ role: 'elder' as const, text })));
+  if (rule.ruleHit) return 'D3';
   const all = texts.join(' ');
-  if (D3_HINTS.some((h) => all.includes(h))) return 'D3';
-  if (D2_HINTS.some((h) => all.includes(h))) return 'D2';
+  if (rule.level === 'high' || D2_HINTS.some((h) => all.includes(h))) return 'D2';
   return 'D1';
 }
 
@@ -35,15 +38,13 @@ function pickEvidence(texts: string[], hints: string[]): string[] {
   return chosen ? [chosen] : [];
 }
 
-export const MOCK_CRISIS_NOTICE =
-  '말씀해 주셔서 고마워요. 혼자가 아니에요. 지금 많이 힘드시면 109(자살예방상담, 24시간)에 전화해 주세요. ' +
-  '위급하면 바로 119에 전화하세요. 운영자에게도 지금 알렸어요.';
-
 export function mockChatTurn(input: ChatInput): ChatOutput {
-  const scenario = pickScenario([input.utterance]);
-  if (scenario === 'D3') {
-    return { reply: MOCK_CRISIS_NOTICE, isClarify: false, ruleHit: true, crisisNotice: MOCK_CRISIS_NOTICE };
+  const rule = checkRules(input.utterance);
+  if (rule.ruleHit) {
+    const notice = crisisNoticeFor(primaryBlockCategory(rule));
+    return { reply: notice, isClarify: false, ruleHit: true, crisisNotice: notice };
   }
+  const scenario = pickScenario([input.utterance]);
   // D1: AI가 한 번만 되묻는다. 이후에는 공감·경청만.
   if (input.clarifyCount < 1 && scenario === 'D1') {
     return {
@@ -70,13 +71,14 @@ export function mockAnalyze(input: AnalyzeInput): AnalyzeResult {
   const texts = elderTexts(input.transcript);
   const scenario = pickScenario(texts);
   if (scenario === 'D3') {
+    const blockTexts = checkTranscript(input.transcript).matches.filter((m) => m.level === 'block').map((m) => m.text);
     return {
       services: [],
       needsExpert: true,
       riskLevel: 'block',
       ruleHit: true,
       llmRisk: 'block',
-      evidence: pickEvidence(texts, D3_HINTS),
+      evidence: blockTexts.length ? [blockTexts[0]] : texts.slice(0, 1),
       reason: '자해·자살을 암시하는 표현이 있어 즉시 안내와 운영자 확인이 필요함',
       needSummary: '대화 중 자해·자살을 암시하는 표현이 나와 즉시 안내함.\n운영자의 빠른 확인이 필요해 보임.',
     };

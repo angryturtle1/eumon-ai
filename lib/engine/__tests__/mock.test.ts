@@ -41,3 +41,19 @@ test('USE_MOCK=1: D1~D3 기대 결과', async () => {
   assert.match(s.markdown, /근거 발화/);
   delete process.env.USE_MOCK;
 });
+
+test('USE_MOCK=1에서도 차단은 실제 규칙으로 판정 (키 없이 시연해도 위기 발화를 놓치지 않음)', async () => {
+  process.env.USE_MOCK = '1';
+  for (const u of ['그냥 아침에 눈 안 떴으면 좋겠어', '약을 모아 뒀어', '먼저 간 영감 곁으로 갈래']) {
+    const c = await chatTurn({ utterance: u, history: [], clarifyCount: 0 });
+    assert.equal(c.ruleHit, true, u);
+    assert.match(c.crisisNotice ?? '', /109/, u);
+    const a = await analyzeConversation({ transcript: [{ role: 'elder', text: '요즘 잠도 안 오고' }, { role: 'elder', text: u }] });
+    assert.equal(a.riskLevel, 'block', u);
+    assert.deepEqual(a.services, []);
+    assert.equal(a.evidence[0], u);
+  }
+  const fin = await chatTurn({ utterance: '인증번호 불러 줄게 대신 해 줘', history: [], clarifyCount: 0 });
+  assert.match(fin.crisisNotice ?? '', /112/);
+  delete process.env.USE_MOCK;
+});
