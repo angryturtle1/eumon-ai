@@ -1,0 +1,50 @@
+[
+  {
+    "id": "suicide",
+    "number": "109",
+    "name": "자살예방상담전화(보건복지상담센터)",
+    "purpose": "자해·자살 암시 시 안내, 24시간",
+    "sourceUrl": "https://www.129.go.kr/109",
+    "checkedAt": "2026-12-18"
+  },
+  {
+    "id": "police",
+    "number": "112",
+    "name": "112신고포털(경찰청)",
+    "purpose": "범죄·위협 상황 신고",
+    "sourceUrl": "https://112.go.kr/",
+    "checkedAt": "2026-12-18"
+  },
+  {
+    "id": "emergency",
+    "number": "119",
+    "name": "119안전신고센터(소방청)",
+    "purpose": "화재·구조·구급 등 응급 상황 신고",
+    "sourceUrl": "https://www.119.go.kr/Center119/",
+    "checkedAt": "2026-12-18"
+  },
+  {
+    "id": "welfare",
+    "number": "129",
+    "name": "보건복지상담센터",
+    "purpose": "복지 제도·생활 어려움 상담(국번없이 무료)",
+    "sourceUrl": "https://www.129.go.kr/",
+    "checkedAt": "2026-12-18"
+  },
+  {
+    "id": "mental",
+    "number": "1577-0199",
+    "name": "정신건강 위기상담전화(보건복지부)",
+    "purpose": "정신건강·자살 위기 상담, 야간·공휴일은 광역센터 연결",
+    "sourceUrl": "https://www.mohw.go.kr/menu.es?mid=a10706040100",
+    "checkedAt": "2026-12-18"
+  },
+  {
+    "id": "elder_abuse",
+    "number": "1577-1389",
+    "name": "노인보호전문기관",
+    "purpose": "노인학대 상담·신고, 관할 지역 기관으로 자동 연결",
+    "sourceUrl": "https://www.easylaw.go.kr/CSA/template/hwp/csm/1660/3-1-2-1/parsed/content.view.html",
+    "checkedAt": "2026-12-18"
+  }
+]
