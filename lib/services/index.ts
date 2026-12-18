@@ -10,8 +10,8 @@ export async function handleService(input: HandleInput): Promise<ServiceOutcome>
   if (process.env.USE_MOCK === '1') return mockHandle(input);
 
   switch (input.serviceId) {
-    // case 'companion':
-    //   return (await import('./companion/handler')).handle(input);
+    case 'companion':
+      return (await import('./companion/handler')).handle(input);
     default:
       return mockHandle(input);
   }
