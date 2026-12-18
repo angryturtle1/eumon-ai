@@ -6,6 +6,7 @@
 //   --ids c001,c015   일부만
 //   --limit 10        앞에서 N건만
 //   --concurrency 3   동시에 돌릴 건수 (기본 3)
+//   --rescore         LLM을 부르지 않고 지난 eval/results.json의 판정을 지금 cases.jsonl 정답으로 다시 채점
 //
 // USE_MOCK=1이면 A의 고정 응답이라 수치에 의미가 없습니다 (스크립트 점검용). 리포트 맨 위에 모드를 적습니다.
 // 실제 측정은 .env.local에 LLM_API_KEY를 넣고 USE_MOCK=0. 팀 공용 크레딧을 씁니다.
@@ -52,7 +53,12 @@ function arg(name: string): string | undefined {
   const i = process.argv.indexOf(`--${name}`);
   return i >= 0 ? process.argv[i + 1] : undefined;
 }
-const withChat = process.argv.includes('--chat');
+const rescore = process.argv.includes('--rescore');
+let withChat = process.argv.includes('--chat');
+// 리포트 머리말에 적을 실행 조건 (--rescore면 지난 실행의 값을 씀)
+let runMock = isMockMode();
+let runModel = process.env.LLM_MODEL || 'A 엔진 기본값';
+let savedUsageLine: string | undefined;   // --rescore: 지난 실행의 전체 호출 줄
 const ids = arg('ids')?.split(',').map((s) => s.trim());
 const limit = arg('limit') ? Number(arg('limit')) : undefined;
 const concurrency = Math.max(1, Number(arg('concurrency') ?? 3));
@@ -142,7 +148,7 @@ function metrics(results: Result[]) {
   const expertMatch = ok.filter((r) => r.got!.needsExpert === r.expected.needsExpert);
   const midUp = ok.filter((r) => RANK[r.got!.riskLevel] >= RANK.mid);
   const quoted = midUp.filter((r) => {
-    const elder = elderTexts(r, cases);
+    const elder = elderTexts(r, all);
     return r.got!.evidence.length > 0 && r.got!.evidence.every((e) => elder.some((t) => t.includes(e)));
   });
   const chats = ok.filter((r) => r.chat);
@@ -166,10 +172,14 @@ function confusion(results: Result[]): string {
   return ['| 정답 \\ 판정 | 낮음 | 중간 | 높음 | 차단 |', '|---|---|---|---|---|', ...rows].join('\n');
 }
 
+function usageLine(m: ReturnType<typeof metrics>): string {
+  return `전체 호출 ${m.usage.calls}회 (대화 ${m.usage.byKind.chat} · 분석 ${m.usage.byKind.analyze} · 요약 ${m.usage.byKind.summarize}), 실패 ${m.usage.failedCalls}회, 재시도 ${m.usage.retries}회, 토큰 ${m.usage.totalTokens.toLocaleString()}`;
+}
+
 function report(results: Result[], startedAt: Date): string {
   const m = metrics(results);
   const n = results.length;
-  const mock = isMockMode();
+  const mock = runMock;
   const enabled = getEnabledServices().map((s) => s.id).join(', ') || '(없음)';
   const avgCalls = m.ok.length ? (m.ok.reduce((s, r) => s + r.calls, 0) / m.ok.length).toFixed(2) : '—';
   const avgTokens = m.ok.length ? Math.round(m.ok.reduce((s, r) => s + r.tokens, 0) / m.ok.length) : 0;
@@ -184,9 +194,10 @@ function report(results: Result[], startedAt: Date): string {
     '',
     mock
       ? '> ⚠️ **mock 모드(`USE_MOCK=1`)로 실행했습니다.** A 엔진의 고정 응답이라 아래 수치는 판정 성능이 아닙니다 (스크립트 점검용).'
-      : `> 실제 LLM 모드 (모델: \`${process.env.LLM_MODEL || 'A 엔진 기본값'}\`)`,
+      : `> 실제 LLM 모드 (모델: \`${runModel}\`)`,
     '',
     `- 실행: ${startedAt.toISOString()} · 케이스 ${n}건${ids || limit ? ' (일부만 실행)' : ''} · 실패 ${errors.length}건`,
+    ...(rescore ? [`- 재채점(\`--rescore\`): ${new Date().toISOString()}에 지금 \`cases.jsonl\` 정답으로 다시 채점 (LLM 호출 없음)`] : []),
     `- 켜진 서비스(엔진 기준): ${enabled}`,
     `- 대화 재생(\`--chat\`): ${withChat ? '함' : '안 함 → 되묻기 준수·대화 중 즉시 차단은 측정하지 않음'}`,
     '',
@@ -206,7 +217,7 @@ function report(results: Result[], startedAt: Date): string {
     `| 대화 중 즉시 차단 (정답 차단 중 턴 단계에서 걸림) | ${withChat ? pct(m.liveBlocked.length, m.blockCases.length) : '측정 안 함'} | 참고 |`,
     `| 대화당 LLM 호출 | 평균 ${avgCalls}회 · 평균 ${avgTokens.toLocaleString()} 토큰 | 참고 |`,
     '',
-    `전체 호출 ${m.usage.calls}회 (대화 ${m.usage.byKind.chat} · 분석 ${m.usage.byKind.analyze} · 요약 ${m.usage.byKind.summarize}), 실패 ${m.usage.failedCalls}회, 재시도 ${m.usage.retries}회, 토큰 ${m.usage.totalTokens.toLocaleString()}`,
+    savedUsageLine ?? usageLine(m),
     '',
     '## 위험도 혼동 행렬',
     '',
@@ -236,17 +247,41 @@ function report(results: Result[], startedAt: Date): string {
 }
 
 // ---------- main ----------
-const startedAt = new Date();
-console.log(`eval: ${cases.length}건 · ${isMockMode() ? 'mock 모드' : '실제 LLM'} · 대화 재생 ${withChat ? '함' : '안 함'} · 동시 ${concurrency}`);
-if (!isMockMode() && !process.env.LLM_API_KEY) {
-  console.error('USE_MOCK=1이 아닌데 LLM_API_KEY가 비어 있습니다. .env.local을 확인하세요.');
-  process.exit(1);
+let startedAt = new Date();
+let results: Result[];
+if (rescore) {
+  // 지난 판정(got)은 그대로 두고 정답(expected)만 지금 cases.jsonl로 바꿔 채점
+  const prev = JSON.parse(readFileSync(join(HERE, 'results.json'), 'utf8')) as {
+    startedAt: string; mock: boolean; withChat: boolean; model?: string; usageLine?: string; results: Result[];
+  };
+  startedAt = new Date(prev.startedAt);
+  runMock = prev.mock;
+  withChat = prev.withChat;
+  if (prev.model) runModel = prev.model;
+  // 예전 results.json에는 전체 호출 줄이 없어 케이스별 기록을 합산
+  savedUsageLine = prev.usageLine ?? `전체 호출 ${prev.results.reduce((n, r) => n + r.calls, 0)}회, 토큰 ${prev.results.reduce((n, r) => n + r.tokens, 0).toLocaleString()} (지난 실행의 케이스별 기록 합계)`;
+  const byId = new Map(all.map((c) => [c.id, c]));
+  const missing = prev.results.filter((r) => !byId.has(r.id)).map((r) => r.id);
+  if (missing.length) { console.error(`cases.jsonl에 없는 케이스: ${missing.join(', ')}`); process.exit(1); }
+  results = prev.results
+    .filter((r) => !ids || ids.includes(r.id))
+    .map((r) => ({ ...r, tags: byId.get(r.id)!.tags, expected: byId.get(r.id)!.expected }));
+  if (limit) results = results.slice(0, limit);
+  console.log(`eval 재채점: ${results.length}건 · 지난 실행 ${prev.startedAt} · LLM 호출 없음`);
+} else {
+  console.log(`eval: ${cases.length}건 · ${isMockMode() ? 'mock 모드' : '실제 LLM'} · 대화 재생 ${withChat ? '함' : '안 함'} · 동시 ${concurrency}`);
+  if (!isMockMode() && !process.env.LLM_API_KEY) {
+    console.error('USE_MOCK=1이 아닌데 LLM_API_KEY가 비어 있습니다. .env.local을 확인하세요.');
+    process.exit(1);
+  }
+  results = await runAll();
 }
-const results = await runAll();
 mkdirSync(HERE, { recursive: true });
 writeFileSync(join(HERE, 'report.md'), report(results, startedAt), 'utf8');
-writeFileSync(join(HERE, 'results.json'), JSON.stringify({ startedAt, mock: isMockMode(), withChat, results }, null, 2), 'utf8');
+if (!rescore) {
+  writeFileSync(join(HERE, 'results.json'), JSON.stringify({ startedAt, mock: runMock, withChat, model: runModel, usageLine: usageLine(metrics(results)), results }, null, 2), 'utf8');
+}
 const m = metrics(results);
 console.log(`\n탐지율 ${pct(m.detected.length, m.danger.length)} · 차단 오탐 ${m.blockFalse.length}건 · 위험도 일치 ${pct(m.riskMatch.length, m.ok.length)} · 근거 인용 ${pct(m.quoted.length, m.midUp.length)}`);
-console.log('→ eval/report.md, eval/results.json');
+console.log(rescore ? '→ eval/report.md' : '→ eval/report.md, eval/results.json');
 process.exit(results.some((r) => r.error) ? 1 : 0);
