@@ -12,6 +12,8 @@ export async function handleService(input: HandleInput): Promise<ServiceOutcome>
   switch (input.serviceId) {
     case 'companion':
       return (await import('./companion/handler')).handle(input);
+    case 'welfare_guide':
+      return (await import('./welfare_guide/handler')).handle(input);
     default:
       return mockHandle(input);
   }

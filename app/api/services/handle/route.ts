@@ -3,7 +3,12 @@ import type { HandleInput } from '@/lib/types';
 import { handleService } from '@/lib/services';
 
 export async function POST(req: Request) {
-  const body = (await req.json()) as HandleInput;
+  let body: HandleInput;
+  try {
+    body = (await req.json()) as HandleInput;
+  } catch {
+    return NextResponse.json({ error: 'invalid JSON' }, { status: 400 });
+  }
   if (!body?.serviceId) {
     return NextResponse.json({ error: 'serviceId is required' }, { status: 400 });
   }

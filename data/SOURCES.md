@@ -11,3 +11,18 @@
 
 - 각 기관 공식 사이트(정부 사이트)에서 직접 확인.
 - 1577-1389는 법제처 찾기쉬운 생활법령정보로 확인.
+
+# 출처: 공식 복지서비스 (data/welfare_services.json)
+
+| id | 이름 | 기관 | 지역 | 출처 | 확인일 |
+|---|---|---|---|---|---|
+| basic_pension | 기초연금 | 보건복지부 | 전국 | https://m.korea.kr/multi/visualNewsView.do?newsId=148930893 | 2026-12-18 |
+| elder_care | 노인맞춤돌봄서비스 | 보건복지부 | 전국 | https://www.mohw.go.kr/menu.es?mid=a10712010400 | 2026-12-18 |
+| emergency_welfare | 긴급복지지원 | 보건복지부 | 전국 | https://www.bokjiro.go.kr/ssis-tbu/cms/pc/news/promotion/1188913_1118.html | 2026-12-18 |
+| livelihood_benefit | 기초생활보장 생계급여 | 보건복지부 | 전국 | https://www.korea.kr/news/policyNewsView.do?newsId=148931016 | 2026-12-18 |
+| elder_jobs | 노인일자리 및 사회활동 지원 | 보건복지부 | 전국 | https://m.korea.kr/multi/visualNewsView.do?newsId=148930448 | 2026-12-18 |
+| energy_voucher | 에너지바우처 | 한국에너지공단 | 전국 | https://www.bokjiro.go.kr/ssis-tbu/cms/pc/news/promotion/1307467_1118.html | 2026-12-18 |
+
+- 정부 사이트(대한민국 정책브리핑, 보건복지부, 복지로)에서 직접 확인.
+- 자격 조건은 "확인 후 결정" 표현만 사용. 수급 여부를 확정하지 않음.
+- `keywords`는 검색용이며 응답에 포함하지 않음. 노인일자리의 키워드 `일`은 거의 모든 대화에 걸려서 제외.
