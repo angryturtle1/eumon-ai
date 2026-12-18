@@ -11,7 +11,7 @@ if (!url || !serviceKey || !anonKey) {
   process.exit(1);
 }
 
-const TABLES = ['profiles', 'helpers', 'requests', 'alerts', 'matches', 'action_logs', 'welfare_services', 'facilities'];
+const TABLES = ['profiles', 'invite_codes', 'conversations', 'turns', 'outcomes', 'alerts', 'referrals', 'action_logs', 'welfare_services'];
 
 const admin = createClient(url, serviceKey, { auth: { persistSession: false } });
 const anon = createClient(url, anonKey, { auth: { persistSession: false } });
@@ -28,9 +28,9 @@ for (const table of TABLES) {
   }
 }
 
-// 로그인하지 않은 사용자는 RLS 때문에 요청/경보가 0건으로 보여야 합니다.
+// 로그인하지 않은 사용자는 RLS 때문에 대화/경보가 0건으로 보여야 합니다.
 console.log('RLS (anon, 0건이어야 정상):');
-for (const table of ['requests', 'alerts', 'profiles']) {
+for (const table of ['conversations', 'turns', 'alerts', 'profiles', 'invite_codes']) {
   const { data, error } = await anon.from(table).select('id').limit(1);
   if (error) {
     console.log(`  ok ${table}: 접근 거부 (${error.message})`);

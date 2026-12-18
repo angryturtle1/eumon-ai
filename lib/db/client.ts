@@ -19,7 +19,7 @@ function assertServer() {
 let adminClient: SupabaseClient | null = null;
 
 /**
- * service role 클라이언트. RLS를 우회하므로 오케스트레이터(/api/requests), 경보 API, 시드 스크립트에서만 씁니다.
+ * service role 클라이언트. RLS를 우회하므로 오케스트레이터(/api/conversations), 경보 API, 시드 스크립트에서만 씁니다.
  * 절대 브라우저로 보내지 마세요.
  */
 export function getAdminDb(): SupabaseClient {
