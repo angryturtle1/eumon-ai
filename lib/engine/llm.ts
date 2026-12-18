@@ -34,7 +34,7 @@ export class LLMError extends Error {
 }
 
 const DEFAULT_BASE_URL = 'https://openrouter.ai/api/v1';
-const DEFAULT_MODEL = 'openai/gpt-4o-mini'; // 가벼운 모델 기본. LLM_MODEL로 덮어씀
+const DEFAULT_MODEL = 'gpt-5.4-mini'; // 가벼운 모델 기본 (동국대 AI CHAT Gateway 기준). LLM_MODEL로 덮어씀
 const TIMEOUT_MS = 20_000;
 const MAX_ATTEMPTS = 2; // 최초 1회 + 재시도 1회
 
@@ -74,15 +74,22 @@ export async function callLLMWithMeta(rawOpts: CallLLMOptions, meta: CallMeta = 
   }
 
   let lastError: unknown;
+  let useJsonFormat = !!opts.json;
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
     const started = Date.now();
     try {
-      const r = await requestOnce(opts);
+      const r = await requestOnce(opts, useJsonFormat);
       recordUsage({ kind, model: r.model, ok: true, attempt, ms: Date.now() - started, promptTokens: r.promptTokens, completionTokens: r.completionTokens });
       return r.content;
     } catch (err) {
       lastError = err;
       recordUsage({ kind, model: resolveModel(opts), ok: false, attempt, ms: Date.now() - started, promptTokens: 0, completionTokens: 0 });
+      // 모델이 JSON 출력 옵션(response_format)을 거부하면 그 옵션만 빼고 한 번 더 보낸다.
+      // (프롬프트가 JSON을 요구하고, 호출한 쪽은 parseJsonLoose로 읽으므로 동작은 같다)
+      if (useJsonFormat && err instanceof LLMError && err.status === 400 && /response_format/i.test(err.message)) {
+        useJsonFormat = false;
+        continue;
+      }
       // 4xx(키 오류·요청 형식 오류)는 재시도해도 같으므로 바로 던진다. 429는 재시도.
       if (err instanceof LLMError && err.status && err.status >= 400 && err.status < 500 && err.status !== 429) break;
     }
@@ -101,7 +108,7 @@ function estimateTokens(text: string): number {
 
 interface RequestResult { content: string; model: string; promptTokens: number; completionTokens: number }
 
-async function requestOnce(opts: CallLLMOptions): Promise<RequestResult> {
+async function requestOnce(opts: CallLLMOptions, jsonFormat: boolean): Promise<RequestResult> {
   const apiKey = process.env.LLM_API_KEY;
   if (!apiKey) throw new LLMError('LLM_API_KEY가 설정되지 않았습니다', 401);
   const baseUrl = (process.env.LLM_BASE_URL || DEFAULT_BASE_URL).replace(/\/+$/, '');
@@ -115,7 +122,7 @@ async function requestOnce(opts: CallLLMOptions): Promise<RequestResult> {
     ],
     temperature: opts.json ? 0.2 : 0.7,
   };
-  if (opts.json) body.response_format = { type: 'json_object' };
+  if (jsonFormat) body.response_format = { type: 'json_object' };
   // OpenRouter: 입력을 학습·저장에 쓰는 제공자는 제외 (docs/03 안전 설계)
   if (baseUrl.includes('openrouter.ai')) body.provider = { data_collection: 'deny' };
 

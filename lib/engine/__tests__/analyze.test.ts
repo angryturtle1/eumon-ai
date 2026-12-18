@@ -4,6 +4,7 @@ import { realAnalyze, buildAnalyzeSystem } from '../analyze';
 import { setLLMMock } from '../llm';
 import { checkTranscript } from '../rules';
 import { getEnabledServices } from '../services';
+import { SERVICES } from '../../services/registry';
 import type { ChatTurn } from '../contract-types';
 
 const LONELY: ChatTurn[] = [
@@ -31,9 +32,13 @@ beforeEach(() => { delete process.env.USE_MOCK; });
 afterEach(() => setLLMMock(null));
 
 test('프롬프트에는 enabled 서비스의 label+detectHint만 들어간다', () => {
+  // registry 상태(B가 서비스를 켜고 끔)와 상관없이: 켜진 것은 모두 들어가고 꺼진 것은 하나도 안 들어감
   const sys = buildAnalyzeSystem(getEnabledServices(), checkTranscript(LONELY));
+  for (const s of SERVICES) {
+    if (s.enabled) assert.ok(sys.includes(`"${s.id}" (${s.label}): ${s.detectHint}`), s.id);
+    else assert.ok(!sys.includes(`"${s.id}"`), s.id);
+  }
   assert.match(sys, /"companion" \(말동무\)/);
-  assert.ok(!sys.includes('welfare_guide'));
   assert.match(sys, /mid:lonely/);
 });
 
@@ -89,11 +94,17 @@ test('AI가 애매하다고 하면(ambiguousWith 더 높음) 한 단계 위로',
   assert.match(r.reason, /한 단계 올림/);
 });
 
-test('규칙 힌트가 AI보다 높으면(판단이 갈림) 한 단계 위로', async () => {
+test('규칙 high 힌트가 AI보다 높으면(판단이 갈림) 한 단계 위로', async () => {
   queue(ok({ llmRisk: 'low', services: [], evidence: [] }));
-  const r = await realAnalyze({ transcript: LONELY }); // 규칙 힌트 mid
+  const r = await realAnalyze({ transcript: [{ role: 'elder', text: '이렇게 사는 게 다 귀찮아' }] }); // 규칙 힌트 high
   assert.equal(r.riskLevel, 'mid');
   assert.ok(r.evidence.length >= 1);
+});
+
+test('규칙 mid 힌트만 있으면 AI의 low를 올리지 않는다 (정보 문의)', async () => {
+  queue({ services: [], needsExpert: false, llmRisk: 'low', ambiguousWith: null, evidence: [], reason: '정보 문의', needSummary: '기초연금 문의.' });
+  const r = await realAnalyze({ transcript: [{ role: 'elder', text: '기초연금 받을 수 있는지 궁금해.' }] });
+  assert.equal(r.riskLevel, 'low');
 });
 
 test('LLM이 계속 실패하면 규칙만으로 보수적 판정, 예외 없음', async () => {

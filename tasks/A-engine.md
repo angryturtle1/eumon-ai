@@ -32,7 +32,7 @@
 - [x] 되묻기 준수·evidence 검증 단위 테스트
 
 ### 16~20시간
-- [ ] D의 `eval` 결과를 보고 프롬프트와 `detectHint` 협의 조정 (rules.json의 block은 늘리는 쪽으로만)
+- [x] D의 `eval` 결과를 보고 프롬프트와 `detectHint` 협의 조정 (rules.json의 block은 늘리는 쪽으로만)
 - [x] 비용 점검: 한 대화당 LLM 호출 수(턴 수 + 분석 1 + 요약 1)와 토큰을 로그로 남기는 `lib/engine/usage.ts`
 
 ## 하지 말 것

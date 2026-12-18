@@ -50,3 +50,22 @@ test('callLLM은 user를 마스킹해서 보낸다', async () => {
   assert.ok(!seen.includes('5678'));
   setLLMMock(null);
 });
+
+test('모델이 response_format을 거부하면 그 옵션만 빼고 한 번 더 보낸다', async () => {
+  const realFetch = globalThis.fetch;
+  const bodies: Record<string, unknown>[] = [];
+  globalThis.fetch = (async (_u: string, init: RequestInit) => {
+    const b = JSON.parse(String(init.body));
+    bodies.push(b);
+    return b.response_format
+      ? new Response(`{"detail":"response_format.type: Input should be 'json_schema'"}`, { status: 400 })
+      : new Response(JSON.stringify({ choices: [{ message: { content: '{"ok":true}' } }] }));
+  }) as typeof fetch;
+  process.env.LLM_API_KEY = 'test';
+  assert.equal(await callLLM({ system: 's', user: 'u', json: true }), '{"ok":true}');
+  assert.equal(bodies.length, 2);
+  assert.ok(bodies[0].response_format);
+  assert.ok(!bodies[1].response_format);
+  globalThis.fetch = realFetch;
+  delete process.env.LLM_API_KEY;
+});

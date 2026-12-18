@@ -11,12 +11,14 @@ export const isRiskLevel = (x: unknown): x is RiskLevel => typeof x === 'string'
  * 1) 규칙 block 또는 AI block → block (AI가 낮출 수 없음)
  * 2) 아니면 llmRisk. 애매하면 한 단계 위로 (한 번만):
  *    - AI가 스스로 더 높은 후보(ambiguousWith)를 댔을 때
- *    - 규칙 힌트(high/mid)가 AI 판정보다 높을 때 (둘의 판단이 갈림 = 애매)
+ *    - 규칙의 high 힌트가 AI 판정보다 높을 때 (둘의 판단이 갈림 = 애매)
+ *      mid 힌트(외로움·복지·휴대폰 같은 단어)는 단순 정보 문의에도 걸리므로 상향 근거로 쓰지 않는다.
+ *      (eval 2026-12-19: 기초연금·노인 일자리 문의가 이 때문에 low→mid로 올라감)
  */
 export function combineRisk(rule: RuleResult, llmRisk: RiskLevel, ambiguousWith: RiskLevel | null): RiskLevel {
   if (rule.ruleHit || llmRisk === 'block') return 'block';
   const aiUnsure = ambiguousWith !== null && riskRank(ambiguousWith) > riskRank(llmRisk);
-  const disagree = riskRank(rule.level) > riskRank(llmRisk);
+  const disagree = rule.level === 'high' && riskRank(llmRisk) < riskRank('high');
   return aiUnsure || disagree ? bumpRisk(llmRisk) : llmRisk;
 }
 
